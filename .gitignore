@@ -11,3 +11,4 @@ chroma_db/
 *.h5
 *.pkl
 *.pickle
+.env*.local
