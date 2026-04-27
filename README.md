@@ -22,3 +22,4 @@ You can also use it from the terminal:
 ```sh
 $ python3 calorie_counter.py IMAGE_FILE
 ```
+- ✅ **GitHub Repository**: https://github.com/Abhayrana3838/AROGYAAI
