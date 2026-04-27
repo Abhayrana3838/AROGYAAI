@@ -1,0 +1,8 @@
+entrypoint = "python server.py"
+modules = ["python"]
+[nix]
+channel = "stable-21_11"
+
+[deployment]
+run = ["python", "server.py"]
+deploymentTarget = "cloudrun"
