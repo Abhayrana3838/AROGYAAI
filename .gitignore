@@ -1,0 +1,13 @@
+.env
+__pycache__/
+venv/
+.vercel
+
+# Large files that shouldn't be in Git
+chroma_db/
+*.pt
+*.pth
+*.onnx
+*.h5
+*.pkl
+*.pickle

@@ -1,0 +1,21 @@
+{
+  "name": "arogyai",
+  "version": "1.0.0",
+  "description": "ArogyaAI - AI Nutrition & Fitness App",
+  "main": "api/index.py",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "echo 'Build completed'",
+    "start": "python server.py"
+  },
+  "keywords": ["ai", "nutrition", "fitness", "health", "flask"],
+  "author": "ArogyaAI Team",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^32.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

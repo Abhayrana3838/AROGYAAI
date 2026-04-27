@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Weekly Review{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4 page-panel">
+  <h2 class="mb-3">Weekly Review</h2>
+  <p class="text-muted mb-4">Last 7 days overview of calories, macros, and key patterns.</p>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">7-Day Calorie Trend</div>
+        <div class="card-body">
+          <div id="weekly-cal-table" class="table-responsive small"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-dark text-white">Most Frequent Foods</div>
+        <div class="card-body">
+          <ul id="weekly-frequent-foods" class="list-group list-group-flush small"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <span>AI Weekly Summary</span>
+          <button id="weekly-ai-refresh" class="btn btn-sm btn-outline-light">Refresh weekly analysis</button>
+        </div>
+        <div class="card-body">
+          <pre id="weekly-ai-text" class="small mb-0" style="white-space: pre-wrap;">Click "Refresh weekly analysis" to generate an AI summary of your last 7 days.</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function loadWeeklyOverview() {
+    try {
+      const res = await fetch('/api/weekly_overview');
+      if (!res.ok) throw new Error('Failed to load weekly overview');
+      const data = await res.json();
+
+      const days = data.days || [];
+      const tableHost = document.getElementById('weekly-cal-table');
+      if (!tableHost) return;
+
+      if (!days.length) {
+        tableHost.innerHTML = '<p class="text-muted mb-0">No meals logged in the last 7 days.</p>';
+        return;
+      }
+
+      let html = '<table class="table table-sm table-striped mb-0">';
+      html += '<thead><tr><th>Date</th><th>Calories</th><th>Target</th><th>Macro Balance</th></tr></thead><tbody>';
+      days.forEach(d => {
+        html += `<tr><td>${d.date}</td><td>${d.calories}</td><td>${d.target_calories || '-'}</td><td>${d.macro_label || ''}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      tableHost.innerHTML = html;
+
+      const foodsEl = document.getElementById('weekly-frequent-foods');
+      foodsEl.innerHTML = '';
+      const foods = data.frequent_foods || [];
+      if (!foods.length) {
+        foodsEl.innerHTML = '<li class="list-group-item text-muted">No frequent foods yet.</li>';
+      } else {
+        foods.forEach(f => {
+          const li = document.createElement('li');
+          li.className = 'list-group-item d-flex justify-content-between align-items-center';
+          li.textContent = f.name;
+          const badge = document.createElement('span');
+          badge.className = 'badge bg-primary rounded-pill';
+          badge.textContent = `${f.count}x`;
+          li.appendChild(badge);
+          foodsEl.appendChild(li);
+        });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function loadWeeklyAI() {
+    const textEl = document.getElementById('weekly-ai-text');
+    const btn = document.getElementById('weekly-ai-refresh');
+    if (!textEl || !btn) return;
+
+    textEl.textContent = 'Generating weekly analysis...';
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/weekly_ai_summary', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({})});
+      if (!res.ok) throw new Error('Failed to get weekly AI summary');
+      const data = await res.json();
+      textEl.textContent = data.analysis || 'No analysis available.';
+    } catch (e) {
+      console.error(e);
+      textEl.textContent = 'Could not generate weekly analysis right now.';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadWeeklyOverview();
+    const btn = document.getElementById('weekly-ai-refresh');
+    if (btn) {
+      btn.addEventListener('click', loadWeeklyAI);
+    }
+  });
+</script>
+{% endblock %}

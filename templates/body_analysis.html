@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArogyaAI — Health Analysis</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink:        #04070d;
+      --deep:       #070e1a;
+      --panel:      #0b1422;
+      --surface:    #101d30;
+      --lift:       #152338;
+      --edge:       rgba(255,210,0,0.12);
+      --edge-hot:   rgba(255,210,0,0.55);
+
+      --gold:       #ffd200;
+      --gold-dim:   #b89500;
+      --gold-glow:  rgba(255,210,0,0.35);
+
+      --teal:       #00e8cc;
+      --teal-dim:   rgba(0,232,204,0.15);
+      --teal-glow:  rgba(0,232,204,0.3);
+
+      --red:        #ff2d55;
+      --red-dim:    rgba(255,45,85,0.15);
+
+      --purple:     #b06aff;
+      --purple-dim: rgba(176,106,255,0.15);
+
+      --txt:        #d4e8f0;
+      --txt-mid:    #6a8fa8;
+      --txt-low:    #2a4a60;
+
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --font-body:    'Barlow', sans-serif;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--txt);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 60%, rgba(0,232,204,0.055) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 20%, rgba(255,210,0,0.04)  0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(176,106,255,0.04) 0%, transparent 50%);
+    }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%);
+    }
+
+    .rain-col {
+      position: fixed; top: 0; width: 1px; pointer-events: none; z-index: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,232,204,0.18) 40%, rgba(255,210,0,0.12) 100%);
+      animation: rain-fall var(--dur) linear var(--delay) infinite;
+      opacity: 0;
+    }
+    @keyframes rain-fall {
+      0%   { transform: translateY(-100vh); opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: 0.6; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    .scan-beam {
+      position: fixed; left: 0; right: 0; height: 1px; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, transparent 0%, var(--teal) 30%, var(--gold) 70%, transparent 100%);
+      opacity: 0.25;
+      animation: scan-pass 12s linear infinite;
+      box-shadow: 0 0 12px var(--teal);
+    }
+    @keyframes scan-pass { 0% { top: -1px; } 100% { top: 100vh; } }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(7,14,26,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--edge);
+      padding: 0;
+    }
+    .navbar::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal) 30%, var(--gold) 70%, transparent);
+      opacity: 0.7;
+    }
+    .nav-container {
+      max-width: 1400px; margin: 0 auto; padding: 0 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 60px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 0.12em;
+      color: var(--gold); text-decoration: none;
+      text-shadow: 0 0 20px var(--gold-glow), 0 0 60px rgba(255,210,0,0.15);
+    }
+    .logo i { font-size: 1.3rem; color: var(--teal); text-shadow: 0 0 14px var(--teal-glow); }
+    .nav-links { display: flex; gap: 0; list-style: none; }
+    .nav-link {
+      position: relative;
+      display: flex; align-items: center; height: 60px; padding: 0 1.2rem;
+      color: var(--txt-mid); text-decoration: none;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0.8rem; right: 0.8rem; height: 2px;
+      background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    .nav-link:hover { color: var(--txt); }
+    .nav-link.active { color: var(--gold); }
+    .nav-link.active::after, .nav-link:hover::after { transform: scaleX(1); }
+    .user-menu { display: flex; align-items: center; gap: 1rem; }
+    .user-avatar {
+      width: 36px; height: 36px;
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      background: linear-gradient(135deg, var(--teal), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1rem; color: var(--ink);
+      cursor: pointer; transition: filter 0.2s;
+    }
+    .user-avatar:hover { filter: brightness(1.2); }
+
+    /* CONTAINER */
+    .container {
+      position: relative; z-index: 2;
+      max-width: 1400px; margin: 0 auto;
+      padding: 2.5rem 2rem 6rem;
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2.5rem; padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--edge);
+      position: relative;
+      animation: fade-up 0.45s cubic-bezier(.4,0,.2,1) both;
+    }
+    .page-header::after {
+      content: '';
+      position: absolute; bottom: -1px; left: 0; width: 220px; height: 1px;
+      background: linear-gradient(90deg, var(--purple), transparent);
+      box-shadow: 0 0 10px rgba(176,106,255,0.5);
+    }
+    .page-header h1 {
+      font-family: var(--font-display); font-size: 3.2rem;
+      letter-spacing: 0.06em; line-height: 1; color: var(--txt);
+    }
+    .page-header h1 .accent { color: var(--purple); text-shadow: 0 0 30px rgba(176,106,255,0.5); }
+    .page-header-sub {
+      font-family: var(--font-mono); font-size: 0.9rem;
+      color: var(--txt-mid); letter-spacing: 0.05em; margin-top: 0.5rem;
+    }
+    .page-header-sub::before { content: '// '; color: var(--purple); }
+
+    /* MAIN LAYOUT */
+    .analysis-layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 1.5rem;
+      animation: fade-up 0.55s cubic-bezier(.4,0,.2,1) 0.08s both;
+    }
+
+    /* PANEL BASE */
+    .cp-panel {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      position: relative; overflow: hidden;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--txt);
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--edge);
+    }
+    .section-title i { font-size: 0.85rem; color: var(--teal); }
+    .section-title .t-accent { color: var(--purple); }
+
+    /* 3D MODEL PANEL */
+    .model-panel { padding: 0; }
+    .model-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple) 50%, transparent);
+    }
+
+    #body-model {
+      width: 100%; height: 500px;
+      background: transparent;
+      position: relative;
+    }
+    #body-model canvas { display: block; }
+
+    .model-overlay-text {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono); font-size: 0.7rem;
+      color: var(--txt-low); letter-spacing: 0.15em;
+      text-align: center; pointer-events: none;
+    }
+    .model-overlay-text i {
+      display: block; font-size: 2.5rem;
+      opacity: 0.1; color: var(--purple);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Metrics strip under model */
+    .model-metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--edge);
+      border-top: 1px solid var(--edge);
+    }
+    .model-metric {
+      background: var(--surface);
+      padding: 1rem 1.25rem; text-align: center;
+      transition: background 0.2s;
+    }
+    .model-metric:hover { background: var(--lift); }
+    .model-metric-val {
+      font-family: var(--font-display); font-size: 1.6rem;
+      letter-spacing: 0.04em;
+    }
+    .model-metric:nth-child(1) .model-metric-val { color: var(--purple); }
+    .model-metric:nth-child(2) .model-metric-val { color: var(--gold); text-shadow: 0 0 12px var(--gold-glow); }
+    .model-metric:nth-child(3) .model-metric-val { color: var(--teal); }
+    .model-metric:nth-child(4) .model-metric-val { color: var(--red); }
+    .model-metric-label {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low); margin-top: 0.2rem;
+    }
+
+    /* FORM PANEL */
+    .form-panel { padding: 0; }
+    .form-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    }
+
+    .cp-form { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; max-height: calc(100vh - 180px); }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+    .form-row-1 { display: grid; grid-template-columns: 1fr; }
+
+    .cp-field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .cp-label {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low);
+    }
+    .cp-input, .cp-select {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-bottom: 1px solid rgba(176,106,255,0.25);
+      color: var(--txt);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0.9rem;
+      outline: none; width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none; appearance: none;
+      border-radius: 0;
+    }
+    .cp-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%236a8fa8' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.9rem center;
+      padding-right: 2rem;
+    }
+    .cp-input:focus, .cp-select:focus {
+      background: var(--lift);
+      border-color: rgba(176,106,255,0.4);
+      border-bottom-color: var(--purple);
+      box-shadow: 0 2px 0 rgba(176,106,255,0.2);
+    }
+    .cp-input::placeholder { color: var(--txt-low); }
+    .cp-select option { background: var(--deep); color: var(--txt); }
+
+    .form-divider {
+      height: 1px; background: var(--edge); margin: 0.1rem 0;
+    }
+
+    .section-sub {
+      font-family: var(--font-mono); font-size: 0.62rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--purple);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .section-sub::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(176,106,255,0.2);
+    }
+
+    /* SUBMIT BUTTON */
+    .btn-analyse {
+      background: transparent;
+      border: 1px solid rgba(176,106,255,0.45);
+      color: var(--purple);
+      font-family: var(--font-display); font-size: 1rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.75rem 1.5rem;
+      cursor: pointer; width: 100%;
+      position: relative; overflow: hidden;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: color 0.25s, border-color 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    }
+    .btn-analyse::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--purple);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      z-index: 0;
+    }
+    .btn-analyse span, .btn-analyse i { position: relative; z-index: 1; }
+    .btn-analyse:hover { color: var(--ink); border-color: var(--purple); }
+    .btn-analyse:hover::before { transform: scaleX(1); }
+    .btn-analyse:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-analyse:disabled::before { transform: scaleX(0); }
+
+    /* RESULTS SECTION */
+    .results-section {
+      margin-top: 2rem;
+      animation: fade-up 0.5s cubic-bezier(.4,0,.2,1) both;
+    }
+
+    .results-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 1.5rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--edge);
+      position: relative;
+    }
+    .results-header::after {
+      content: '';
+      position: absolute; bottom: -1px; left: 0; width: 160px; height: 1px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+    }
+    .ai-pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--teal); box-shadow: 0 0 8px var(--teal), 0 0 20px var(--teal-glow);
+      animation: ai-beat 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes ai-beat {
+      0%,100% { opacity: 1; box-shadow: 0 0 8px var(--teal), 0 0 20px var(--teal-glow); }
+      50%      { opacity: 0.5; box-shadow: 0 0 4px var(--teal); }
+    }
+    .ai-badge {
+      font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.2em;
+      color: var(--ink); background: var(--teal);
+      padding: 0.2rem 0.6rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+    .results-header h2 {
+      font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 0.15em;
+      color: var(--txt); margin: 0;
+    }
+
+    /* METRIC CARDS */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--edge);
+      border: 1px solid var(--edge);
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: var(--panel);
+      padding: 1.25rem 1.1rem;
+      position: relative; overflow: hidden;
+      transition: background 0.2s;
+    }
+    .metric-card:hover { background: var(--surface); }
+    .metric-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .metric-card.bmi::before    { background: linear-gradient(90deg, var(--purple), transparent); }
+    .metric-card.tdee::before   { background: linear-gradient(90deg, var(--teal),   transparent); }
+    .metric-card.target::before { background: linear-gradient(90deg, var(--gold),   transparent); }
+    .metric-card.fat::before    { background: linear-gradient(90deg, var(--red),    transparent); }
+
+    .metric-card-label {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--txt-low); margin-bottom: 0.4rem;
+    }
+    .metric-card-val {
+      font-family: var(--font-display); font-size: 2.2rem;
+      letter-spacing: 0.04em; line-height: 1;
+    }
+    .metric-card.bmi    .metric-card-val { color: var(--purple); }
+    .metric-card.tdee   .metric-card-val { color: var(--teal); }
+    .metric-card.target .metric-card-val { color: var(--gold); text-shadow: 0 0 15px var(--gold-glow); }
+    .metric-card.fat    .metric-card-val { color: var(--red); }
+    .metric-card-sub {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      color: var(--txt-low); margin-top: 0.2rem;
+    }
+
+    /* RAG ALERT */
+    .rag-alert {
+      background: var(--teal-dim);
+      border: 1px solid rgba(0,232,204,0.2);
+      border-left: 3px solid var(--teal);
+      padding: 0.85rem 1.1rem;
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .rag-alert i { color: var(--teal); font-size: 0.85rem; flex-shrink: 0; }
+    .rag-alert-text {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--teal); letter-spacing: 0.06em;
+    }
+
+    /* SOURCES GRID */
+    .sources-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.75rem; margin-bottom: 1.5rem;
+    }
+    .source-card {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-left: 3px solid rgba(0,232,204,0.3);
+      padding: 0.85rem 1rem;
+      transition: border-color 0.2s;
+    }
+    .source-card:hover { border-left-color: var(--teal); }
+    .source-title {
+      font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.08em;
+      color: var(--txt); margin-bottom: 0.4rem;
+    }
+    .source-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .badge-cp {
+      font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.1em;
+      padding: 0.2rem 0.55rem;
+    }
+    .badge-cp.cat     { background: rgba(0,232,204,0.12);  color: var(--teal);   border: 1px solid rgba(0,232,204,0.2); }
+    .badge-cp.rel     { background: rgba(255,210,0,0.1);   color: var(--gold);   border: 1px solid rgba(255,210,0,0.2); }
+    .badge-cp.sim     { background: rgba(176,106,255,0.12);color: var(--purple); border: 1px solid rgba(176,106,255,0.2); }
+
+    /* AI ANALYSIS BLOCK */
+    .analysis-block {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-left: 3px solid var(--teal);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .analysis-block-title {
+      font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.15em;
+      color: var(--teal); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .analysis-block-title i { font-size: 0.8rem; }
+    .analysis-content {
+      font-family: var(--font-body); font-size: 0.9rem; font-weight: 300;
+      color: var(--txt-mid); line-height: 1.8;
+    }
+    .analysis-content strong { color: var(--gold); font-weight: 600; }
+    .analysis-content h1,
+    .analysis-content h2,
+    .analysis-content h3 {
+      font-family: var(--font-display); letter-spacing: 0.1em;
+      color: var(--teal); margin: 1.25rem 0 0.5rem;
+    }
+    .analysis-content ul, .analysis-content ol {
+      padding-left: 1.2rem; margin-bottom: 0.75rem;
+    }
+    .analysis-content li { margin-bottom: 0.4rem; }
+
+    /* MACROS GRID */
+    .macros-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--edge);
+      border: 1px solid var(--edge);
+      margin-bottom: 1.5rem;
+    }
+    .macro-card {
+      background: var(--panel);
+      padding: 1.25rem 1rem; text-align: center;
+      position: relative; overflow: hidden;
+      transition: background 0.2s;
+    }
+    .macro-card:hover { background: var(--surface); }
+    .macro-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .macro-card.protein::before { background: linear-gradient(90deg, var(--red),    transparent); }
+    .macro-card.carbs::before   { background: linear-gradient(90deg, var(--gold),   transparent); }
+    .macro-card.fat::before     { background: linear-gradient(90deg, var(--teal),   transparent); }
+
+    .macro-name {
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--txt-low); margin-bottom: 0.35rem;
+    }
+    .macro-val {
+      font-family: var(--font-display); font-size: 2rem; letter-spacing: 0.04em; line-height: 1;
+    }
+    .macro-card.protein .macro-val { color: var(--red); }
+    .macro-card.carbs   .macro-val { color: var(--gold); }
+    .macro-card.fat     .macro-val { color: var(--teal); }
+    .macro-sub {
+      font-family: var(--font-mono); font-size: 0.6rem; color: var(--txt-low); margin-top: 0.35rem;
+    }
+    .macro-bar {
+      height: 2px; background: rgba(255,255,255,0.05);
+      margin-top: 0.75rem; overflow: hidden;
+    }
+    .macro-bar-fill {
+      height: 100%; transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    }
+    .macro-card.protein .macro-bar-fill { background: var(--red); }
+    .macro-card.carbs   .macro-bar-fill { background: var(--gold); box-shadow: 0 0 6px var(--gold-glow); }
+    .macro-card.fat     .macro-bar-fill { background: var(--teal); }
+
+    /* NEXT STEPS */
+    .next-steps {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-left: 3px solid var(--gold);
+      padding: 1.25rem 1.5rem;
+    }
+    .next-steps-title {
+      font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.15em;
+      color: var(--gold); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .next-steps ol {
+      padding-left: 0; list-style: none;
+      display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .next-steps li {
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 300;
+      color: var(--txt-mid); line-height: 1.6;
+      display: flex; align-items: flex-start; gap: 0.75rem;
+    }
+    .step-num {
+      font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.1em;
+      color: var(--gold); flex-shrink: 0; line-height: 1.5;
+      min-width: 24px;
+    }
+
+    /* SPINNER */
+    .cp-spinner {
+      display: none;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(176,106,255,0.2);
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-analyse.loading .cp-spinner { display: block; }
+    .btn-analyse.loading .btn-text { opacity: 0.6; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .analysis-layout { grid-template-columns: 1fr; }
+      .cp-form { max-height: none; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .macros-grid { grid-template-columns: 1fr; }
+      .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
+      .model-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.3; filter: invert(1); }
+  </style>
+</head>
+<body>
+
+  <div class="scan-beam"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('dashboard') }}" class="logo">
+        <i class="fas fa-brain"></i>
+        ArogyaAI
+      </a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('dashboard') }}"         class="nav-link">Dashboard</a></li>
+        <li><a href="{{ url_for('calories_page') }}"     class="nav-link">Food Analysis</a></li>
+        <li><a href="{{ url_for('food_logging_page') }}" class="nav-link">Meal Log</a></li>
+        <li><a href="{{ url_for('gym') }}"               class="nav-link">Fitness</a></li>
+        <li><a href="{{ url_for('body_analysis') }}"     class="nav-link active">Health</a></li>
+        <li><a href="{{ url_for('rag_chat') }}"          class="nav-link">AI Coach</a></li>
+      </ul>
+      <div class="user-menu">
+        <div class="user-avatar">{{ current_user.email[0].upper() }}</div>
+        <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="container">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div>
+        <h1>Body <span class="accent">Analysis</span></h1>
+        <p class="page-header-sub">AI-powered 3D body composition & health metrics</p>
+      </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="analysis-layout">
+
+      <!-- LEFT: 3D Model -->
+      <div class="cp-panel model-panel">
+        <div class="section-title">
+          <i class="fas fa-cube"></i>
+          3D Body <span class="t-accent">Model</span>
+        </div>
+        <div id="body-model" style="position:relative;">
+          <div class="model-overlay-text" id="model-overlay">
+            <i class="fas fa-person"></i>
+            Initializing 3D render...
+          </div>
+        </div>
+        <div class="model-metrics" id="model-metrics" style="display:none;">
+          <div class="model-metric">
+            <div class="model-metric-val" id="mm-bmi">—</div>
+            <div class="model-metric-label">BMI</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-val" id="mm-tdee">—</div>
+            <div class="model-metric-label">TDEE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-val" id="mm-target">—</div>
+            <div class="model-metric-label">Target cal</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-val" id="mm-fat">—</div>
+            <div class="model-metric-label">Body Fat %</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Form -->
+      <div class="cp-panel form-panel">
+        <div class="section-title">
+          <i class="fas fa-sliders-h"></i>
+          Your <span class="t-accent">Metrics</span>
+        </div>
+
+        <form id="analysisForm" class="cp-form">
+
+          <div class="section-sub">Basic Info</div>
+
+          <div class="form-row-2">
+            <div class="cp-field">
+              <label class="cp-label">Age</label>
+              <input type="number" class="cp-input" name="age" placeholder="25" required>
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">Gender</label>
+              <select class="cp-select" name="sex" required>
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="cp-field">
+              <label class="cp-label">Height (cm)</label>
+              <input type="number" class="cp-input" name="height_cm" placeholder="175" required>
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">Weight (kg)</label>
+              <input type="number" class="cp-input" name="weight_kg" placeholder="70" required>
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">Waist (cm)</label>
+              <input type="number" class="cp-input" name="waist_cm" placeholder="80" required>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="cp-field">
+              <label class="cp-label">Neck (cm)</label>
+              <input type="number" class="cp-input" name="neck_cm" placeholder="38" required>
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">Goal</label>
+              <select class="cp-select" name="goal" required>
+                <option value="">Select goal</option>
+                <option value="lose_weight">Lose Weight</option>
+                <option value="maintain_weight">Maintain Weight</option>
+                <option value="gain_weight">Gain Weight</option>
+                <option value="gain_muscle">Gain Muscle</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+          <div class="section-sub">Activity Levels</div>
+
+          <div class="form-row-2">
+            <div class="cp-field">
+              <label class="cp-label">Exercise Level</label>
+              <select class="cp-select" name="exercise_level" required>
+                <option value="">Select</option>
+                <option value="beginner">Beginner (0–1×/wk)</option>
+                <option value="intermediate">Intermediate (2–3×/wk)</option>
+                <option value="advanced">Advanced (4+×/wk)</option>
+                <option value="athlete">Athlete (Daily)</option>
+              </select>
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">Work Activity</label>
+              <select class="cp-select" name="work_activity_level" required>
+                <option value="">Select</option>
+                <option value="desk_job">Desk Job</option>
+                <option value="light_work">Light Work</option>
+                <option value="active_work">Active Work</option>
+                <option value="physical_work">Heavy Labor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-1">
+            <div class="cp-field">
+              <label class="cp-label">General Activity Level</label>
+              <select class="cp-select" name="activity_level" required>
+                <option value="">Select</option>
+                <option value="sedentary">Sedentary</option>
+                <option value="light">Lightly Active (1–3 days/wk)</option>
+                <option value="moderate">Moderately Active (3–5 days/wk)</option>
+                <option value="active">Very Active (6–7 days/wk)</option>
+                <option value="athlete">Extra Active (physical job)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+
+          <button type="submit" class="btn-analyse" id="submitBtn">
+            <div class="cp-spinner"></div>
+            <i class="fas fa-brain btn-icon"></i>
+            <span class="btn-text">Generate AI Analysis</span>
+          </button>
+
+        </form>
+      </div>
+
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results-section" class="results-section" style="display:none;">
+
+      <div class="results-header">
+        <div class="ai-pulse"></div>
+        <div class="ai-badge">AI POWERED</div>
+        <h2>Your Personalized Plan</h2>
+      </div>
+
+      <!-- RAG status -->
+      <div id="rag-status"></div>
+
+      <!-- Metric cards -->
+      <div class="metrics-grid" id="metrics-grid" style="display:none;">
+        <div class="metric-card bmi">
+          <div class="metric-card-label">BMI</div>
+          <div class="metric-card-val" id="res-bmi">—</div>
+          <div class="metric-card-sub" id="res-bmi-cat">—</div>
+        </div>
+        <div class="metric-card tdee">
+          <div class="metric-card-label">TDEE</div>
+          <div class="metric-card-val" id="res-tdee">—</div>
+          <div class="metric-card-sub">calories/day</div>
+        </div>
+        <div class="metric-card target">
+          <div class="metric-card-label">Target Calories</div>
+          <div class="metric-card-val" id="res-target">—</div>
+          <div class="metric-card-sub">calories/day</div>
+        </div>
+        <div class="metric-card fat">
+          <div class="metric-card-label">Body Fat</div>
+          <div class="metric-card-val" id="res-fat">—</div>
+          <div class="metric-card-sub">estimated</div>
+        </div>
+      </div>
+
+      <!-- Sources -->
+      <div id="sources-section"></div>
+
+      <!-- AI Text -->
+      <div class="analysis-block" id="ai-analysis-block" style="display:none;">
+        <div class="analysis-block-title"><i class="fas fa-robot"></i> AI Personalized Plan</div>
+        <div class="analysis-content" id="ai-analysis-text"></div>
+      </div>
+
+      <!-- Macros -->
+      <div class="macros-grid" id="macros-grid" style="display:none;">
+        <div class="macro-card protein">
+          <div class="macro-name">Protein</div>
+          <div class="macro-val" id="mac-protein">—</div>
+          <div class="macro-sub" id="mac-protein-sub">—</div>
+          <div class="macro-bar"><div class="macro-bar-fill" id="mac-protein-bar" style="width:0%"></div></div>
+        </div>
+        <div class="macro-card carbs">
+          <div class="macro-name">Carbohydrates</div>
+          <div class="macro-val" id="mac-carbs">—</div>
+          <div class="macro-sub" id="mac-carbs-sub">—</div>
+          <div class="macro-bar"><div class="macro-bar-fill" id="mac-carbs-bar" style="width:0%"></div></div>
+        </div>
+        <div class="macro-card fat">
+          <div class="macro-name">Fats</div>
+          <div class="macro-val" id="mac-fat">—</div>
+          <div class="macro-sub" id="mac-fat-sub">—</div>
+          <div class="macro-bar"><div class="macro-bar-fill" id="mac-fat-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Next Steps -->
+      <div class="next-steps">
+        <div class="next-steps-title"><i class="fas fa-route"></i> Next Steps</div>
+        <ol>
+          <li><span class="step-num">01</span> Start tracking your daily meals and workouts consistently</li>
+          <li><span class="step-num">02</span> Take weekly progress photos and measurements</li>
+          <li><span class="step-num">03</span> Adjust your plan every 4–6 weeks based on progress</li>
+          <li><span class="step-num">04</span> Stay consistent with your nutrition and exercise routine</li>
+        </ol>
+      </div>
+
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Rain FX -->
+  <script>
+    ;(function(){
+      const count = 22;
+      for(let i = 0; i < count; i++){
+        const d = document.createElement('div');
+        d.className = 'rain-col';
+        d.style.cssText =
+          `left:${(i/count*100).toFixed(1)}%;` +
+          `height:${60 + Math.random()*140}px;` +
+          `--dur:${(5 + Math.random()*9).toFixed(1)}s;` +
+          `--delay:-${(Math.random()*12).toFixed(1)}s;`;
+        document.body.appendChild(d);
+      }
+    })();
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ── 3D Model ──────────────────────────────────────────────
+    function init3DModel() {
+      const container = document.getElementById('body-model');
+      if (!container || typeof THREE === 'undefined') return;
+
+      try {
+        const scene = new THREE.Scene();
+        scene.background = null;
+
+        const W = container.clientWidth || 400;
+        const H = 500;
+        const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 1000);
+        camera.position.z = 5;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(W, H);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setClearColor(0x000000, 0);
+
+        const overlay = document.getElementById('model-overlay');
+        if (overlay) overlay.remove();
+        container.appendChild(renderer.domElement);
+
+        // Lights
+        scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+        const dLight = new THREE.DirectionalLight(0x00e8cc, 0.8);
+        dLight.position.set(5, 10, 5);
+        scene.add(dLight);
+        const dLight2 = new THREE.DirectionalLight(0xffd200, 0.4);
+        dLight2.position.set(-5, -5, 5);
+        scene.add(dLight2);
+        const pLight = new THREE.PointLight(0xb06aff, 0.6, 20);
+        pLight.position.set(0, 3, 3);
+        scene.add(pLight);
+
+        const humanGroup = new THREE.Group();
+
+        // Wireframe-style material for cyberpunk look
+        const solidMat = new THREE.MeshLambertMaterial({ color: 0x0b2040 });
+        const wireMat  = new THREE.MeshBasicMaterial({ color: 0x00e8cc, wireframe: true, opacity: 0.35, transparent: true });
+        const accentMat= new THREE.MeshLambertMaterial({ color: 0x152338 });
+
+        function addPart(geo, mat, wirMatInst, x, y, z, rx=0, ry=0, rz=0) {
+          const g = new THREE.Group();
+          const solid = new THREE.Mesh(geo, mat);
+          const wire  = new THREE.Mesh(geo, wirMatInst || wireMat);
+          g.add(solid); g.add(wire);
+          g.position.set(x, y, z);
+          g.rotation.set(rx, ry, rz);
+          humanGroup.add(g);
+          return g;
+        }
+
+        // Head
+        addPart(new THREE.SphereGeometry(0.42, 16, 16), solidMat, null, 0, 1.85, 0);
+        // Neck
+        addPart(new THREE.CylinderGeometry(0.14, 0.16, 0.28, 12), accentMat, null, 0, 1.48, 0);
+        // Torso
+        addPart(new THREE.CylinderGeometry(0.58, 0.7, 1.4, 16), solidMat, null, 0, 0.6, 0);
+        // Hips
+        addPart(new THREE.CylinderGeometry(0.72, 0.65, 0.5, 16), accentMat, null, 0, -0.1, 0);
+        // Left arm upper
+        addPart(new THREE.CylinderGeometry(0.16, 0.14, 0.7, 10), solidMat, null, -1.0, 0.9, 0, 0, 0, 0.45);
+        // Left arm lower
+        addPart(new THREE.CylinderGeometry(0.13, 0.11, 0.65, 10), accentMat, null, -1.28, 0.38, 0, 0, 0, 0.6);
+        // Right arm upper
+        addPart(new THREE.CylinderGeometry(0.16, 0.14, 0.7, 10), solidMat, null, 1.0, 0.9, 0, 0, 0, -0.45);
+        // Right arm lower
+        addPart(new THREE.CylinderGeometry(0.13, 0.11, 0.65, 10), accentMat, null, 1.28, 0.38, 0, 0, 0, -0.6);
+        // Left leg upper
+        addPart(new THREE.CylinderGeometry(0.24, 0.22, 0.85, 12), solidMat, null, -0.3, -0.8, 0);
+        // Left leg lower
+        addPart(new THREE.CylinderGeometry(0.19, 0.16, 0.8, 12), accentMat, null, -0.32, -1.65, 0);
+        // Right leg upper
+        addPart(new THREE.CylinderGeometry(0.24, 0.22, 0.85, 12), solidMat, null, 0.3, -0.8, 0);
+        // Right leg lower
+        addPart(new THREE.CylinderGeometry(0.19, 0.16, 0.8, 12), accentMat, null, 0.32, -1.65, 0);
+
+        scene.add(humanGroup);
+        humanGroup.position.y = -0.2;
+
+        // Grid floor
+        const gridHelper = new THREE.GridHelper(6, 12, 0x0f3040, 0x0a2030);
+        gridHelper.position.y = -2.5;
+        scene.add(gridHelper);
+
+        let angle = 0;
+        function animate() {
+          requestAnimationFrame(animate);
+          angle += 0.008;
+          humanGroup.rotation.y = angle;
+          renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+          const nW = container.clientWidth;
+          renderer.setSize(nW, H);
+          camera.aspect = nW / H;
+          camera.updateProjectionMatrix();
+        });
+
+      } catch(e) {
+        console.error('3D init error:', e);
+        document.getElementById('body-model').innerHTML =
+          `<div style="padding:2rem;font-family:var(--font-mono);font-size:0.7rem;color:var(--red);">3D render unavailable: ${e.message}</div>`;
+      }
+    }
+
+    window.addEventListener('load', init3DModel);
+
+    // ── Form Submit ───────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function() {
+      const form      = document.getElementById('analysisForm');
+      const submitBtn = document.getElementById('submitBtn');
+
+      if (!form) return;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('loading');
+        submitBtn.querySelector('.btn-icon').style.display = 'none';
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+          const response = await fetch('/api/body_analysis', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Failed to generate analysis');
+          renderResults(result);
+        } catch(err) {
+          console.error(err);
+          alert('Failed to generate analysis: ' + err.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('loading');
+          submitBtn.querySelector('.btn-icon').style.display = '';
+        }
+      });
+
+      function getBMICategory(bmi) {
+        if (bmi < 18.5) return 'Underweight';
+        if (bmi < 25)   return 'Normal';
+        if (bmi < 30)   return 'Overweight';
+        return 'Obese';
+      }
+
+      function renderResults(result) {
+        const section = document.getElementById('results-section');
+        section.style.display = '';
+
+        // Model metrics strip
+        if (result.bmi) {
+          document.getElementById('mm-bmi').textContent    = result.bmi.toFixed(1);
+          document.getElementById('mm-tdee').textContent   = Math.round(result.tdee);
+          document.getElementById('mm-target').textContent = Math.round(result.target_calories);
+          document.getElementById('mm-fat').textContent    = result.body_fat_percentage.toFixed(1) + '%';
+          document.getElementById('model-metrics').style.display = '';
+        }
+
+        // Metric cards
+        if (result.bmi) {
+          document.getElementById('res-bmi').textContent     = result.bmi.toFixed(1);
+          document.getElementById('res-bmi-cat').textContent = getBMICategory(result.bmi);
+          document.getElementById('res-tdee').textContent    = Math.round(result.tdee);
+          document.getElementById('res-target').textContent  = Math.round(result.target_calories);
+          document.getElementById('res-fat').textContent     = result.body_fat_percentage.toFixed(1) + '%';
+          document.getElementById('metrics-grid').style.display = '';
+        }
+
+        // RAG status
+        const ragEl = document.getElementById('rag-status');
+        if (result.rag_info && result.rag_info.system_active) {
+          const ri = result.rag_info;
+          let srcHtml = '';
+          if (ri.sources && ri.sources.length) {
+            srcHtml = `
+              <div class="sources-grid" style="margin-top:1rem;">
+                ${ri.sources.map(s => `
+                  <div class="source-card">
+                    <div class="source-title">${s.title}</div>
+                    <div class="source-badges">
+                      <span class="badge-cp cat">${s.category}</span>
+                      <span class="badge-cp rel">Rel: ${(s.relevance_score*100).toFixed(1)}%</span>
+                      <span class="badge-cp sim">Sim: ${(s.similarity_score*100).toFixed(1)}%</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`;
+          }
+          ragEl.innerHTML = `
+            <div class="rag-alert">
+              <i class="fas fa-brain"></i>
+              <div class="rag-alert-text">
+                RAG ACTIVE — Retrieved ${ri.retrieved_documents} documents from knowledge base
+              </div>
+            </div>
+            ${srcHtml}
+          `;
+        } else {
+          ragEl.innerHTML = '';
+        }
+
+        // AI text
+        if (result.analysis) {
+          document.getElementById('ai-analysis-text').innerHTML = result.analysis.replace(/\n/g, '<br>');
+          document.getElementById('ai-analysis-block').style.display = '';
+        }
+
+        // Macros
+        if (result.macros) {
+          const m = result.macros;
+          document.getElementById('mac-protein').textContent     = m.protein_g + 'g';
+          document.getElementById('mac-protein-sub').textContent = `${m.protein_calories} cal (${m.protein_percentage}%)`;
+          document.getElementById('mac-protein-bar').style.width = m.protein_percentage + '%';
+
+          document.getElementById('mac-carbs').textContent     = m.carbs_g + 'g';
+          document.getElementById('mac-carbs-sub').textContent = `${m.carbs_calories} cal (${m.carbs_percentage}%)`;
+          document.getElementById('mac-carbs-bar').style.width = m.carbs_percentage + '%';
+
+          document.getElementById('mac-fat').textContent     = m.fats_g + 'g';
+          document.getElementById('mac-fat-sub').textContent = `${m.fats_calories} cal (${m.fats_percentage}%)`;
+          document.getElementById('mac-fat-bar').style.width = m.fats_percentage + '%';
+
+          document.getElementById('macros-grid').style.display = '';
+        }
+
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  </script>
+
+</body>
+</html>

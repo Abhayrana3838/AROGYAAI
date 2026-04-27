@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Exercise Details - Advanced Fitness Guide</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+    <style>
+        /* --- your CSS unchanged --- */
+        .exercise-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+        .exercise-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        .exercise-card:hover {
+            transform: translateY(-5px);
+        }
+        .step-card {
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        .muscle-group {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+        .equipment-badge {
+            background: #28a745;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+        .difficulty-badge {
+            background: #ffc107;
+            color: #212529;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+        .exercise-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .animation-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .play-btn:hover {
+            background: rgba(102, 126, 234, 1);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .tips-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+        }
+        .tip-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #f5576c;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .ai-analysis-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .ai-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .analysis-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+        .animation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .animation-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .animation-card:hover {
+            transform: translateY(-5px);
+        }
+        .animation-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+        .exercise-gif {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .placeholder-animation {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        .animation-controls {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .control-btn {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .control-btn:hover {
+            background: rgba(102, 126, 234, 1);
+            transform: scale(1.1);
+        }
+        .plan-generator-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .generator-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        .generator-form .form-label {
+            color: white;
+            font-weight: 500;
+        }
+        .workout-plan-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        .plan-stats {
+            display: flex;
+            gap: 1rem;
+        }
+        .stat-badge {
+            background: #667eea;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        .workout-table {
+            margin-bottom: 1.5rem;
+        }
+        .workout-table th {
+            background: #667eea;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+        .workout-table td {
+            vertical-align: middle;
+            border-color: #e9ecef;
+        }
+        .plan-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+        .form-guide-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+        .guide-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .demo-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+        .guide-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .form-checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .form-checklist li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+        .form-checklist li i {
+            margin-right: 0.5rem;
+        }
+        .demo-metrics {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+        .demo-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .camera-view {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+        .camera-feed {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+        .skeleton-overlay {
+            width: 100%;
+            height: 100%;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .form-feedback {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .form-status.warning {
+            background: rgba(255, 193, 7, 0.9);
+        }
+        .form-status.error {
+            background: rgba(220, 53, 69, 0.9);
+        }
+        .analysis-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .metric-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .metric-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .metric-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .video-modal-content {
+            position: relative;
+            width: 80%;
+            max-width: 800px;
+        }
+        .video-modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-dumbbell"></i> CalorieTracker
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('dashboard') }}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a class="nav-link" href="{{ url_for('gym') }}">
+                    <i class="fas fa-dumbbell"></i> Gym
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="exercise-hero">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-3 animate-fade-in">
+                <i class="fas fa-running"></i> Exercise Guide
+            </h1>
+            <p class="lead animate-fade-in">Master your form, maximize your results</p>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if answer %}
+            <div class="row">
+                <!-- Main Exercise Content -->
+                <div class="col-lg-8">
+                    <div class="exercise-card card animate-fade-in">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h2 class="card-title">{{ answer.name | default('Exercise Details') }}</h2>
+                                <div>
+                                    {% if answer.equipment %}
+                                        <span class="equipment-badge">{{ answer.equipment }}</span>
+                                    {% endif %}
+                                    {% if answer.difficulty %}
+                                        <span class="difficulty-badge">{{ answer.difficulty }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Exercise Image/Animation -->
+                            {% if answer.gifUrl %}
+                                <div class="animation-container mb-4">
+                                    <img src="{{ answer.gifUrl }}" alt="Exercise Animation" class="exercise-image">
+                                    <button class="play-btn" onclick="playAnimation()">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                </div>
+                            {% endif %}
+
+                            <!-- AI Exercise Analysis -->
+                            <div class="mb-4">
+                                <h4><i class="fas fa-robot"></i> AI Exercise Analysis</h4>
+                                <div class="ai-analysis-card">
+                                    <div class="analysis-header">
+                                        <span class="ai-badge">AI Powered</span>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="refreshAIAnalysis()">
+                                            <i class="fas fa-sync"></i> Refresh Analysis
+                                        </button>
+                                    </div>
+                                    <div id="aiAnalysis">
+                                        <div class="analysis-item">
+                                            <i class="fas fa-chart-line text-primary"></i>
+                                            <strong>Recommended Frequency:</strong> <span id="frequency">3-4 times per week</span>
+                                        </div>
+                                        <div class="analysis-item">
+                                            <i class="fas fa-bullseye text-success"></i>
+                                            <strong>Optimal Rep Range:</strong> <span id="optimalReps">8-12 reps for muscle growth</span>
+                                        </div>
+                                        <div class="analysis-item">
+                                            <i class="fas fa-clock text-warning"></i>
+                                            <strong>Rest Period:</strong> <span id="restPeriod">60-90 seconds between sets</span>
+                                        </div>
+                                        <div class="analysis-item">
+                                            <i class="fas fa-trophy text-info"></i>
+                                            <strong>Progression Rate:</strong> <span id="progression">Increase weight by 5-10% weekly</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI Exercise Plan Generator -->
+                            <div class="mb-4">
+                                <h4><i class="fas fa-robot"></i> AI Workout Plan Generator</h4>
+                                <div class="plan-generator-card">
+                                    <div class="generator-header">
+                                        <span class="ai-badge">AI Powered</span>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="generateWorkoutPlan()">
+                                            <i class="fas fa-magic"></i> Generate Plan
+                                        </button>
+                                    </div>
+                                    <div class="generator-form">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label for="fitnessLevel" class="form-label">Fitness Level</label>
+                                                <select id="fitnessLevel" class="form-select">
+                                                    <option value="beginner">Beginner</option>
+                                                    <option value="intermediate" selected>Intermediate</option>
+                                                    <option value="advanced">Advanced</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="workoutGoal" class="form-label">Goal</label>
+                                                <select id="workoutGoal" class="form-select">
+                                                    <option value="muscle_growth">Muscle Growth</option>
+                                                    <option value="fat_loss">Fat Loss</option>
+                                                    <option value="strength">Strength</option>
+                                                    <option value="endurance">Endurance</option>
+                                                    <option value="general_fitness">General Fitness</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-6">
+                                                <label for="workoutDuration" class="form-label">Duration (minutes)</label>
+                                                <input type="number" id="workoutDuration" class="form-control" value="45" min="15" max="120">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="equipment" class="form-label">Equipment Available</label>
+                                                <select id="equipment" class="form-select">
+                                                    <option value="bodyweight">Bodyweight Only</option>
+                                                    <option value="basic">Basic (Dumbbells, Bands)</option>
+                                                    <option value="full">Full Gym Access</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-12">
+                                                <label for="targetMuscles" class="form-label">Target Muscles (Optional)</label>
+                                                <input type="text" id="targetMuscles" class="form-control" placeholder="e.g., chest, arms, legs, full body">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Generated Workout Plan -->
+                            <div class="mb-4" id="workoutPlanSection" style="display: none;">
+                                <h4><i class="fas fa-clipboard-list"></i> Your Personalized Workout Plan</h4>
+                                <div class="workout-plan-card">
+                                    <div class="plan-header">
+                                        <h5 id="planTitle">Generated Workout Plan</h5>
+                                        <div class="plan-stats">
+                                            <span class="stat-badge"><i class="fas fa-clock"></i> <span id="totalDuration">45</span> min</span>
+                                            <span class="stat-badge"><i class="fas fa-fire"></i> <span id="estimatedCalories">300</span> cal</span>
+                                            <span class="stat-badge"><i class="fas fa-dumbbell"></i> <span id="totalExercises">8</span> exercises</span>
+                                        </div>
+                                    </div>
+                                    <div class="workout-table-container">
+                                        <table class="table workout-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Exercise</th>
+                                                    <th>Sets</th>
+                                                    <th>Reps</th>
+                                                    <th>Rest</th>
+                                                    <th>Duration</th>
+                                                    <th>Notes</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="workoutTableBody">
+                                                <!-- Workout exercises will be displayed here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="plan-actions">
+                                        <button class="btn btn-primary" onclick="printWorkoutPlan()">
+                                            <i class="fas fa-print"></i> Print Plan
+                                        </button>
+                                        <button class="btn btn-outline-secondary" onclick="saveWorkoutPlan()">
+                                            <i class="fas fa-save"></i> Save Plan
+                                        </button>
+                                        <button class="btn btn-secondary" onclick="dismissWorkoutPlan()">
+                                            <i class="fas fa-times"></i> Close
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Exercise Animation/GIF Section -->
+                            <div class="mb-4">
+                                <h4><i class="fas fa-running"></i> Exercise Animation</h4>
+                                <div class="animation-grid">
+                                    <div class="animation-card">
+                                        <div class="animation-container">
+                                            {% if answer.gifUrl %}
+                                                <img src="{{ answer.gifUrl }}" alt="Exercise Animation" class="exercise-gif">
+                                                <div class="animation-controls">
+                                                    <button class="control-btn" onclick="toggleAnimation()">
+                                                        <i class="fas fa-pause" id="playPauseIcon"></i>
+                                                    </button>
+                                                    <button class="control-btn" onclick="restartAnimation()">
+                                                        <i class="fas fa-redo"></i>
+                                                    </button>
+                                                </div>
+                                            {% else %}
+                                                <div class="placeholder-animation">
+                                                    <i class="fas fa-dumbbell fa-3x text-muted"></i>
+                                                    <p class="text-muted mt-2">Exercise animation will appear here</p>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="animation-info">
+                                            <h6>Proper Form Demonstration</h6>
+                                            <p class="text-muted small">Follow along with the correct technique</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Alternative Angles -->
+                                    {% if answer.gifUrl_alt or answer.images %}
+                                    <div class="animation-card">
+                                        <div class="animation-container">
+                                            {% if answer.gifUrl_alt %}
+                                                <img src="{{ answer.gifUrl_alt }}" alt="Alternative Angle" class="exercise-gif">
+                                            {% elif answer.images and answer.images|length > 0 %}
+                                                <img src="{{ answer.images[0] }}" alt="Exercise Image" class="exercise-gif">
+                                            {% else %}
+                                                <div class="placeholder-animation">
+                                                    <i class="fas fa-image fa-3x text-muted"></i>
+                                                    <p class="text-muted mt-2">Side view available</p>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="animation-info">
+                                            <h6>Side View</h6>
+                                            <p class="text-muted small">Different angle for better understanding</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Real-time Form Analysis -->
+                            <div class="mb-4">
+                                <h4><i class="fas fa-camera"></i> Real-time Form Analysis</h4>
+                                <div class="form-analysis-container">
+                                    <div class="camera-view">
+                                        <video id="cameraFeed" class="camera-feed" autoplay muted playsinline></video>
+                                        <div class="camera-overlay">
+                                            <div class="skeleton-overlay">
+                                                <!-- Skeleton points will be drawn here -->
+                                            </div>
+                                            <div class="form-feedback" id="formFeedback">
+                                                <span class="form-status good">Good Form!</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="analysis-controls">
+                                        <button class="btn btn-primary" onclick="startCamera()">
+                                            <i class="fas fa-camera"></i> Start Camera
+                                        </button>
+                                        <button class="btn btn-danger" onclick="stopCamera()">
+                                            <i class="fas fa-stop"></i> Stop
+                                        </button>
+                                        <button class="btn btn-success" onclick="analyzeForm(true)">
+                                            <i class="fas fa-robot"></i> Analyze Form
+                                        </button>
+                                    </div>
+                                    <div class="form-metrics">
+                                        <div class="metric-item">
+                                            <span class="metric-label">Form Score:</span>
+                                            <span class="metric-value" id="formScore">--</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-label">Reps Counted:</span>
+                                            <span class="metric-value" id="repsCounted">0</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-label">Consistency:</span>
+                                            <span class="metric-value" id="consistency">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Exercise Form Guide (Demo Mode) -->
+                            <div class="mb-4">
+                                <h4><i class="fas fa-clipboard-check"></i> Exercise Form Guide</h4>
+                                <div class="form-guide-container">
+                                    <div class="guide-header">
+                                        <span class="demo-badge">Demo Mode</span>
+                                        <p class="text-muted">This is a demonstration of how form tracking would work with computer vision</p>
+                                    </div>
+                                    <div class="guide-content">
+                                        <div class="guide-tips">
+                                            <h6>Form Checklist:</h6>
+                                            <ul class="form-checklist">
+                                                <li><i class="fas fa-check-circle text-success"></i> Keep your back straight</li>
+                                                <li><i class="fas fa-check-circle text-success"></i> Maintain proper breathing</li>
+                                                <li><i class="fas fa-check-circle text-success"></i> Control the movement</li>
+                                                <li><i class="fas fa-check-circle text-success"></i> Full range of motion</li>
+                                            </ul>
+                                        </div>
+                                        <div class="demo-metrics">
+                                            <h6>Demo Metrics:</h6>
+                                            <div class="metric-item">
+                                                <span class="metric-label">Form Score:</span>
+                                                <span class="metric-value" id="formScore">--</span>
+                                            </div>
+                                            <div class="metric-item">
+                                                <span class="metric-label">Reps Counted:</span>
+                                                <span class="metric-value" id="repsCounted">0</span>
+                                            </div>
+                                            <div class="metric-item">
+                                                <span class="metric-label">Consistency:</span>
+                                                <span class="metric-value" id="consistency">--</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="demo-controls">
+                                        <button class="btn btn-primary" onclick="startDemoAnalysis()">
+                                            <i class="fas fa-play"></i> Start Demo
+                                        </button>
+                                        <button class="btn btn-danger" onclick="stopDemoAnalysis()">
+                                            <i class="fas fa-stop"></i> Stop Demo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Muscle Groups Targeted -->
+                            {% if answer.target or answer.bodyPart %}
+                                <div class="mb-4">
+                                    <h4><i class="fas fa-bullseye"></i> Target Muscles</h4>
+                                    <div>
+                                        {% if answer.target %}
+                                            <span class="muscle-group">{{ answer.target }}</span>
+                                        {% endif %}
+                                        {% if answer.bodyPart %}
+                                            <span class="muscle-group">{{ answer.bodyPart }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Exercise Steps -->
+                            {% if answer.steps %}
+                                <div class="mb-4">
+                                    <h4><i class="fas fa-list-ol"></i> Step-by-Step Instructions</h4>
+                                    {% for step in answer.steps %}
+                                        <div class="step-card p-3">
+                                            <div class="d-flex">
+                                                <div class="me-3">
+                                                    <span class="badge bg-primary rounded-circle p-2">{{ loop.index }}</span>
+                                                </div>
+                                                <div>{{ step }}</div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Exercise Stats -->
+                    <div class="card exercise-card animate-fade-in">
+                        <div class="card-body">
+                            <h5><i class="fas fa-chart-bar"></i> Exercise Stats</h5>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-number">{{ answer.sets | default(3) }}</div>
+                                    <div>Sets</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">{{ answer.reps | default(10) }}</div>
+                                    <div>Reps</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">{{ answer.duration | default('30s') }}</div>
+                                    <div>Duration</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">{{ answer.calories | default(50) }}</div>
+                                    <div>Calories</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tips & Warnings -->
+                    <div class="tips-section animate-fade-in">
+                        <h5><i class="fas fa-lightbulb"></i> Pro Tips</h5>
+                        {% if answer.tips %}
+                            {% for tip in answer.tips %}
+                                <div class="tip-item">
+                                    <i class="fas fa-check-circle text-success"></i> {{ tip }}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle text-success"></i> Focus on proper form over speed
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle text-success"></i> Breathe steadily throughout the movement
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-check-circle text-success"></i> Start with lighter weights to master technique
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Safety Warnings -->
+                    <div class="card exercise-card animate-fade-in">
+                        <div class="card-body">
+                            <h5><i class="fas fa-exclamation-triangle text-warning"></i> Safety Notes</h5>
+                            {% if answer.warnings %}
+                                {% for warning in answer.warnings %}
+                                    <div class="alert alert-warning py-2">
+                                        <i class="fas fa-exclamation-circle"></i> {{ warning }}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="alert alert-warning py-2">
+                                    <i class="fas fa-exclamation-circle"></i> Consult a professional if new to exercise
+                                </div>
+                                <div class="alert alert-warning py-2">
+                                    <i class="fas fa-exclamation-circle"></i> Stop if you experience pain
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Exercises -->
+            {% if answer.related_exercises %}
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h3><i class="fas fa-link"></i> Related Exercises</h3>
+                        <div class="row">
+                            {% for exercise in answer.related_exercises %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6>{{ exercise.name }}</h6>
+                                            <p class="text-muted small">{{ exercise.target }}</p>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="loadExercise('{{ exercise.id }}')">
+                                                View Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-dumbbell fa-4x text-muted mb-3"></i>
+                <h3>No Exercise Information Available</h3>
+                <p class="text-muted">Please select an exercise from the gym page to view detailed information.</p>
+                <a href="{{ url_for('gym') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Browse Exercises
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="text-center mt-4 mb-5">
+            <a href="{{ url_for('gym') }}" class="btn btn-lg btn-primary me-3">
+                <i class="fas fa-dumbbell"></i> Back to Gym
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-lg btn-outline-secondary">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Use JSON-encoded template variables (safe in JS)
+        const exerciseName = "{{ answer.name | default('current exercise') }}";
+        // Provide default userLevel/goals; replace as needed.
+        const userLevel = 'intermediate';
+        const userGoals = ['muscle_growth','strength'];
+
+        let cameraStream = null;
+        let formAnalysisInterval = null;
+        let repCounter = 0;
+
+        // --- AI Workout Plan Generator Functions ---
+        async function generateWorkoutPlan() {
+            const fitnessLevel = document.getElementById('fitnessLevel').value;
+            const goal = document.getElementById('workoutGoal').value;
+            const duration = document.getElementById('workoutDuration').value;
+            const equipment = document.getElementById('equipment').value;
+            const targetMuscles = document.getElementById('targetMuscles').value;
+
+            // Show loading state
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/api/ai/workout-plan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fitness_level: fitnessLevel,
+                        goal: goal,
+                        duration: parseInt(duration),
+                        equipment: equipment,
+                        target_muscles: targetMuscles
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to generate workout plan');
+                }
+
+                const plan = await response.json();
+                displayWorkoutPlan(plan);
+            } catch (error) {
+                console.error('Workout plan generation failed:', error);
+                alert('Failed to generate workout plan. Please try again.');
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function displayWorkoutPlan(plan) {
+            const section = document.getElementById('workoutPlanSection');
+            const tableBody = document.getElementById('workoutTableBody');
+            const title = document.getElementById('planTitle');
+            const totalDuration = document.getElementById('totalDuration');
+            const estimatedCalories = document.getElementById('estimatedCalories');
+            const totalExercises = document.getElementById('totalExercises');
+
+            // Update plan header
+            title.textContent = plan.title || 'Generated Workout Plan';
+            totalDuration.textContent = plan.total_duration || 45;
+            estimatedCalories.textContent = plan.estimated_calories || 300;
+            totalExercises.textContent = plan.exercises ? plan.exercises.length : 0;
+
+            // Clear and populate table
+            tableBody.innerHTML = '';
+            
+            if (plan.exercises && plan.exercises.length > 0) {
+                plan.exercises.forEach((exercise, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <strong>${exercise.name}</strong>
+                            ${exercise.target_muscles ? `<br><small class="text-muted">${exercise.target_muscles}</small>` : ''}
+                        </td>
+                        <td>${exercise.sets || 3}</td>
+                        <td>${exercise.reps || '8-12'}</td>
+                        <td>${exercise.rest || '60s'}</td>
+                        <td>${exercise.duration || 'N/A'}</td>
+                        <td>${exercise.notes || '<small class="text-muted">Focus on form</small>'}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } else {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No exercises generated</td></tr>';
+            }
+
+            // Show the workout plan section
+            section.style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function printWorkoutPlan() {
+            window.print();
+        }
+
+        function saveWorkoutPlan() {
+            // Placeholder for save functionality
+            alert('Workout plan saved! (Save functionality to be implemented)');
+        }
+
+        function dismissWorkoutPlan() {
+            document.getElementById('workoutPlanSection').style.display = 'none';
+        }
+
+        // --- Animation Functions ---
+        function toggleAnimation() {
+            const gif = document.querySelector('.exercise-gif');
+            const icon = document.getElementById('playPauseIcon');
+            
+            if (!gif) return;
+            
+            if (icon.classList.contains('fa-pause')) {
+                // Pause the GIF by freezing it
+                gif.style.animationPlayState = 'paused';
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+            } else {
+                // Resume the GIF
+                gif.style.animationPlayState = 'running';
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+            }
+        }
+
+        function restartAnimation() {
+            const gif = document.querySelector('.exercise-gif');
+            const icon = document.getElementById('playPauseIcon');
+            
+            if (!gif) return;
+            
+            // Restart the GIF by resetting its src
+            const currentSrc = gif.src;
+            gif.src = '';
+            setTimeout(() => {
+                gif.src = currentSrc;
+                // Ensure play state is correct
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+            }, 10);
+        }
+
+        // --- Demo Form Analysis Functions ---
+        let demoInterval = null;
+        let demoRepCounter = 0;
+
+        function startDemoAnalysis() {
+            if (demoInterval) return;
+            
+            demoRepCounter = 0;
+            document.getElementById('formScore').textContent = '--';
+            document.getElementById('repsCounted').textContent = '0';
+            document.getElementById('consistency').textContent = '--';
+            
+            // Simulate form analysis with realistic progression
+            demoInterval = setInterval(() => {
+                simulateDemoAnalysis();
+            }, 2000);
+        }
+
+        function stopDemoAnalysis() {
+            if (demoInterval) {
+                clearInterval(demoInterval);
+                demoInterval = null;
+            }
+            
+            // Reset metrics
+            document.getElementById('formScore').textContent = '--';
+            document.getElementById('repsCounted').textContent = '0';
+            document.getElementById('consistency').textContent = '--';
+            demoRepCounter = 0;
+        }
+
+        function simulateDemoAnalysis() {
+            // Simulate realistic form scores that improve over time
+            const baseScore = 75;
+            const improvement = Math.min(demoRepCounter * 2, 20); // Gradually improve
+            const variation = Math.random() * 10 - 5; // Small variation
+            const formScore = Math.round(baseScore + improvement + variation);
+            
+            const consistency = Math.min(80 + demoRepCounter * 3, 95);
+            
+            document.getElementById('formScore').textContent = formScore + '%';
+            document.getElementById('consistency').textContent = consistency + '%';
+            
+            // Simulate rep counting (every 3-4 intervals = 1 rep)
+            if (Math.random() > 0.7) {
+                demoRepCounter++;
+                document.getElementById('repsCounted').textContent = demoRepCounter;
+            }
+            
+            // Update form feedback
+            const feedback = document.getElementById('formFeedback');
+            if (!feedback) {
+                // Create feedback element if it doesn't exist
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.id = 'formFeedback';
+                feedbackDiv.className = 'form-feedback';
+                document.querySelector('.demo-metrics').appendChild(feedbackDiv);
+            }
+            
+            updateDemoFeedback(formScore);
+        }
+
+        function updateDemoFeedback(score) {
+            const feedback = document.getElementById('formFeedback');
+            if (!feedback) return;
+            
+            let status = feedback.querySelector('.form-status');
+            if (!status) {
+                status = document.createElement('span');
+                status.className = 'form-status';
+                feedback.appendChild(status);
+            }
+            
+            status.classList.remove('warning','error','good');
+            
+            if (score >= 90) {
+                status.textContent = 'Excellent form! Keep it up!';
+                status.classList.add('good');
+            } else if (score >= 80) {
+                status.textContent = 'Good form, minor adjustments needed';
+                status.classList.add('good');
+            } else if (score >= 70) {
+                status.textContent = 'Focus on form - slow down the movement';
+                status.classList.add('warning');
+            } else {
+                status.textContent = 'Check your form - reduce weight if needed';
+                status.classList.add('error');
+            }
+        }
+
+        // Load related exercise
+        function loadExercise(exerciseId) {
+            if (!exerciseId) return;
+            window.location.href = `/exercise?id=${encodeURIComponent(exerciseId)}`;
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load AI analysis on page load
+            refreshAIAnalysis();
+
+            // Add scroll animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-fade-in');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.exercise-card, .tips-section, .ai-analysis-card, .video-card').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Close video modal on escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeVideoModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

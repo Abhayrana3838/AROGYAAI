@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArogyaAI — Fitness</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink:        #04070d;
+      --deep:       #070e1a;
+      --panel:      #0b1422;
+      --surface:    #101d30;
+      --lift:       #152338;
+      --edge:       rgba(255,210,0,0.12);
+      --edge-hot:   rgba(255,210,0,0.55);
+
+      --gold:       #ffd200;
+      --gold-dim:   #b89500;
+      --gold-glow:  rgba(255,210,0,0.35);
+
+      --teal:       #00e8cc;
+      --teal-dim:   rgba(0,232,204,0.15);
+      --teal-glow:  rgba(0,232,204,0.3);
+
+      --red:        #ff2d55;
+      --red-dim:    rgba(255,45,85,0.15);
+
+      --txt:        #d4e8f0;
+      --txt-mid:    #6a8fa8;
+      --txt-low:    #2a4a60;
+
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --font-body:    'Barlow', sans-serif;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--txt);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 60%, rgba(0,232,204,0.055) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 20%, rgba(255,210,0,0.04)  0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(255,45,85,0.04)  0%, transparent 50%);
+    }
+
+    .rain-col {
+      position: fixed; top: 0; width: 1px; pointer-events: none; z-index: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,232,204,0.18) 40%, rgba(255,210,0,0.12) 100%);
+      animation: rain-fall var(--dur) linear var(--delay) infinite;
+      opacity: 0;
+    }
+    @keyframes rain-fall {
+      0%   { transform: translateY(-100vh); opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: 0.6; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    .scan-beam {
+      position: fixed; left: 0; right: 0; height: 1px; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, transparent 0%, var(--teal) 30%, var(--gold) 70%, transparent 100%);
+      opacity: 0.25;
+      animation: scan-pass 12s linear infinite;
+      box-shadow: 0 0 12px var(--teal);
+    }
+    @keyframes scan-pass { 0% { top: -1px; } 100% { top: 100vh; } }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(7,14,26,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--edge);
+      padding: 0;
+    }
+    .navbar::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal) 30%, var(--gold) 70%, transparent);
+      opacity: 0.7;
+    }
+    .nav-container {
+      max-width: 1400px; margin: 0 auto; padding: 0 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 60px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: var(--font-display);
+      font-size: 1.8rem; letter-spacing: 0.12em;
+      color: var(--gold);
+      text-decoration: none;
+      text-shadow: 0 0 20px var(--gold-glow), 0 0 60px rgba(255,210,0,0.15);
+    }
+    .logo i { font-size: 1.3rem; color: var(--teal); text-shadow: 0 0 14px var(--teal-glow); }
+
+    .nav-links { display: flex; gap: 0; list-style: none; }
+    .nav-link {
+      position: relative;
+      display: flex; align-items: center; height: 60px; padding: 0 1.2rem;
+      color: var(--txt-mid);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0.8rem; right: 0.8rem; height: 2px;
+      background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    .nav-link:hover { color: var(--txt); }
+    .nav-link.active { color: var(--gold); }
+    .nav-link.active::after, .nav-link:hover::after { transform: scaleX(1); }
+
+    .user-menu { display: flex; align-items: center; gap: 1rem; }
+    .user-avatar {
+      width: 36px; height: 36px;
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      background: linear-gradient(135deg, var(--teal), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1rem; color: var(--ink);
+      cursor: pointer; transition: filter 0.2s;
+    }
+    .user-avatar:hover { filter: brightness(1.2); }
+
+    /* CONTAINER */
+    .container {
+      position: relative; z-index: 2;
+      max-width: 1400px; margin: 0 auto;
+      padding: 2.5rem 2rem 6rem;
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--edge);
+      position: relative;
+      animation: fade-up 0.45s cubic-bezier(.4,0,.2,1) both;
+    }
+    .page-header::after {
+      content: '';
+      position: absolute; bottom: -1px; left: 0; width: 200px; height: 1px;
+      background: linear-gradient(90deg, var(--red), transparent);
+      box-shadow: 0 0 10px rgba(255,45,85,0.5);
+    }
+
+    .page-header-left h1 {
+      font-family: var(--font-display);
+      font-size: 3.2rem; letter-spacing: 0.06em; line-height: 1;
+      color: var(--txt);
+    }
+    .page-header-left h1 .accent { color: var(--red); text-shadow: 0 0 30px rgba(255,45,85,0.5); }
+    .page-header-sub {
+      font-family: var(--font-mono); font-size: 0.9rem;
+      color: var(--txt-mid); letter-spacing: 0.05em;
+      margin-top: 0.5rem;
+    }
+    .page-header-sub::before { content: '// '; color: var(--red); }
+
+    .session-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+    .session-date-badge {
+      font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.15em;
+      color: var(--teal); background: var(--teal-dim);
+      border: 1px solid rgba(0,232,204,0.2);
+      padding: 0.4rem 0.9rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+
+    .session-name-field {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      color: var(--txt);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      padding: 0.5rem 1rem;
+      outline: none;
+      width: 200px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .session-name-field:focus {
+      border-color: rgba(0,232,204,0.4);
+      box-shadow: 0 0 0 2px rgba(0,232,204,0.08);
+    }
+    .session-name-field::placeholder { color: var(--txt-low); }
+
+    /* LAYOUT */
+    .gym-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      animation: fade-up 0.55s cubic-bezier(.4,0,.2,1) 0.08s both;
+    }
+
+    /* PANEL BASE */
+    .cp-panel {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      position: relative; overflow: hidden;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--txt);
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--edge);
+    }
+    .section-title i { font-size: 0.85rem; color: var(--teal); }
+    .section-title .title-accent { color: var(--gold); }
+
+    /* SETS TABLE PANEL */
+    .sets-panel { padding: 0; }
+    .sets-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--red) 50%, transparent);
+    }
+
+    .sets-table-wrapper { overflow-x: auto; }
+
+    .sets-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    .sets-table thead tr {
+      border-bottom: 1px solid var(--edge);
+    }
+    .sets-table thead th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      color: var(--txt-low);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .sets-table thead th:first-child { padding-left: 1.5rem; }
+    .sets-table thead th:last-child  { padding-right: 1.5rem; }
+
+    .sets-table tbody tr {
+      border-bottom: 1px solid rgba(255,210,0,0.06);
+      transition: background 0.15s;
+    }
+    .sets-table tbody tr:hover { background: var(--surface); }
+    .sets-table tbody tr:last-child { border-bottom: 0; }
+
+    .sets-table tbody td {
+      padding: 0.85rem 1rem;
+      color: var(--txt);
+      vertical-align: middle;
+    }
+    .sets-table tbody td:first-child { padding-left: 1.5rem; }
+    .sets-table tbody td:last-child  { padding-right: 1.5rem; }
+
+    .ex-name {
+      font-family: var(--font-display); font-size: 0.95rem; letter-spacing: 0.08em;
+      color: var(--txt);
+    }
+    .muscle-tag {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em;
+      color: var(--teal); background: var(--teal-dim);
+      border: 1px solid rgba(0,232,204,0.15);
+      padding: 0.15rem 0.5rem;
+    }
+    .metric-val {
+      font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.05em;
+    }
+    .metric-val.sets   { color: var(--gold); text-shadow: 0 0 10px var(--gold-glow); }
+    .metric-val.reps   { color: var(--teal); text-shadow: 0 0 10px var(--teal-glow); }
+    .metric-val.weight { color: var(--txt); }
+
+    .rpe-pill {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em;
+      color: var(--ink); background: var(--gold);
+      padding: 0.15rem 0.5rem;
+      clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    }
+
+    .notes-text { color: var(--txt-mid); font-size: 0.65rem; max-width: 120px; }
+
+    .empty-row td {
+      text-align: center; padding: 3rem 1.5rem;
+      color: var(--txt-low); letter-spacing: 0.1em;
+    }
+    .empty-row td i { display: block; font-size: 2rem; opacity: 0.15; margin-bottom: 0.75rem; color: var(--gold); }
+
+    .btn-del {
+      background: transparent;
+      border: 1px solid rgba(255,45,85,0.25);
+      color: var(--red);
+      font-family: var(--font-mono); font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-del:hover { background: var(--red-dim); border-color: rgba(255,45,85,0.6); }
+
+    /* ADD SET PANEL */
+    .add-panel { padding: 0; }
+    .add-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    }
+
+    .add-form { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+    .cp-field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    .cp-label {
+      font-family: var(--font-mono); font-size: 0.62rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cp-label .browse-btn {
+      color: var(--teal); background: none; border: none;
+      font-family: var(--font-mono); font-size: 0.62rem;
+      letter-spacing: 0.1em; cursor: pointer; padding: 0;
+      transition: color 0.2s;
+    }
+    .cp-label .browse-btn:hover { color: var(--gold); }
+
+    .cp-input {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-bottom: 1px solid rgba(255,210,0,0.25);
+      color: var(--txt);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0.9rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .cp-input:focus {
+      background: var(--lift);
+      border-color: rgba(0,232,204,0.4);
+      border-bottom-color: var(--teal);
+      box-shadow: 0 2px 0 rgba(0,232,204,0.25);
+    }
+    .cp-input::placeholder { color: var(--txt-low); }
+
+    .form-divider {
+      height: 1px;
+      background: var(--edge);
+      margin: 0.25rem 0;
+    }
+
+    .form-actions { display: flex; gap: 0.75rem; align-items: center; padding-top: 0.25rem; }
+
+    .btn-primary-cp {
+      background: transparent;
+      border: 1px solid rgba(0,232,204,0.4);
+      color: var(--teal);
+      font-family: var(--font-display); font-size: 0.9rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.65rem 1.5rem;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: color 0.25s, border-color 0.25s;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    }
+    .btn-primary-cp::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--teal);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+      z-index: 0;
+    }
+    .btn-primary-cp span { position: relative; z-index: 1; }
+    .btn-primary-cp:hover { color: var(--ink); border-color: var(--teal); }
+    .btn-primary-cp:hover::before { transform: scaleX(1); }
+
+    .btn-back-cp {
+      background: transparent;
+      border: 1px solid var(--edge);
+      color: var(--txt-mid);
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.65rem 1.2rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-back-cp:hover { color: var(--txt); border-color: rgba(255,255,255,0.2); }
+
+    /* STATS STRIP */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--edge);
+      border: 1px solid var(--edge);
+      margin-bottom: 1.5rem;
+      animation: fade-up 0.5s cubic-bezier(.4,0,.2,1) 0.04s both;
+    }
+
+    .strip-stat {
+      background: var(--panel);
+      padding: 1.2rem 1.25rem;
+      position: relative; overflow: hidden;
+      transition: background 0.2s;
+    }
+    .strip-stat:hover { background: var(--surface); }
+    .strip-stat::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .strip-stat:nth-child(1)::before { background: linear-gradient(90deg, var(--red), transparent); }
+    .strip-stat:nth-child(2)::before { background: linear-gradient(90deg, var(--gold), transparent); }
+    .strip-stat:nth-child(3)::before { background: linear-gradient(90deg, var(--teal), transparent); }
+    .strip-stat:nth-child(4)::before { background: linear-gradient(90deg, #b06aff, transparent); }
+
+    .strip-val {
+      font-family: var(--font-display); font-size: 2rem; letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .strip-stat:nth-child(1) .strip-val { color: var(--red); }
+    .strip-stat:nth-child(2) .strip-val { color: var(--gold); text-shadow: 0 0 15px var(--gold-glow); }
+    .strip-stat:nth-child(3) .strip-val { color: var(--teal); }
+    .strip-stat:nth-child(4) .strip-val { color: #b06aff; }
+
+    .strip-label {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low); margin-top: 0.25rem;
+    }
+
+    /* EXERCISE BROWSER MODAL — cyberpunk overrides */
+    .modal-content {
+      background: var(--panel) !important;
+      border: 1px solid var(--edge) !important;
+      border-radius: 0 !important;
+      color: var(--txt) !important;
+    }
+    .modal-header {
+      border-bottom: 1px solid var(--edge) !important;
+      background: var(--surface) !important;
+      position: relative;
+    }
+    .modal-header::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal) 30%, var(--gold) 70%, transparent);
+    }
+    .modal-title {
+      font-family: var(--font-display) !important;
+      font-size: 1.1rem !important; letter-spacing: 0.18em !important;
+      text-transform: uppercase !important;
+      color: var(--txt) !important;
+    }
+    .btn-close { filter: invert(1) brightness(0.4) !important; }
+    .modal-body { background: var(--panel) !important; }
+
+    .modal-body .form-control,
+    .modal-body .form-select {
+      background: var(--surface) !important;
+      border: 1px solid var(--edge) !important;
+      color: var(--txt) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 0.72rem !important;
+      border-radius: 0 !important;
+      outline: none !important;
+    }
+    .modal-body .form-control:focus,
+    .modal-body .form-select:focus {
+      border-color: rgba(0,232,204,0.4) !important;
+      box-shadow: 0 0 0 2px rgba(0,232,204,0.08) !important;
+      background: var(--lift) !important;
+    }
+    .modal-body .form-control::placeholder { color: var(--txt-low) !important; }
+
+    .btn-search-modal {
+      background: transparent !important;
+      border: 1px solid rgba(0,232,204,0.4) !important;
+      color: var(--teal) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 0.7rem !important; letter-spacing: 0.1em !important;
+      border-radius: 0 !important;
+      transition: background 0.2s !important;
+    }
+    .btn-search-modal:hover {
+      background: var(--teal-dim) !important;
+      color: var(--teal) !important;
+    }
+
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      padding: 0.75rem;
+      height: 100%;
+      display: flex; gap: 0.75rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .ex-card:hover { background: var(--lift); border-color: rgba(0,232,204,0.2); }
+
+    .ex-thumb { width: 70px; flex-shrink: 0; }
+    .ex-thumb img { width: 100%; border-radius: 0; }
+
+    .ex-info { flex: 1; display: flex; flex-direction: column; }
+    .ex-info .ex-title {
+      font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.08em;
+      color: var(--txt); margin-bottom: 0.3rem;
+    }
+    .ex-info .ex-meta {
+      font-family: var(--font-mono); font-size: 0.6rem; color: var(--txt-mid);
+      letter-spacing: 0.06em; line-height: 1.8;
+    }
+    .ex-info .ex-meta span { color: var(--teal); }
+
+    .btn-use-ex {
+      margin-top: auto; padding-top: 0.5rem;
+    }
+    .btn-use-ex button {
+      background: transparent;
+      border: 1px solid rgba(0,232,204,0.3);
+      color: var(--teal);
+      font-family: var(--font-mono); font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      padding: 0.3rem 0.75rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-use-ex button:hover { background: var(--teal-dim); }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) {
+      .gym-layout { grid-template-columns: 1fr; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .form-row { grid-template-columns: 1fr; }
+      .form-row.triple { grid-template-columns: 1fr 1fr; }
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+    /* override bootstrap colors in inputs */
+    .form-control, .form-select { color-scheme: dark; }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.3; filter: invert(1); }
+  </style>
+</head>
+<body>
+
+  <div class="scan-beam"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('dashboard') }}" class="logo">
+        <i class="fas fa-brain"></i>
+        ArogyaAI
+      </a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('dashboard') }}"         class="nav-link">Dashboard</a></li>
+        <li><a href="{{ url_for('calories_page') }}"     class="nav-link">Food Analysis</a></li>
+        <li><a href="{{ url_for('food_logging_page') }}" class="nav-link">Meal Log</a></li>
+        <li><a href="{{ url_for('gym') }}"               class="nav-link active">Fitness</a></li>
+        <li><a href="{{ url_for('body_analysis') }}"     class="nav-link">Health</a></li>
+        <li><a href="{{ url_for('rag_chat') }}"          class="nav-link">AI Coach</a></li>
+      </ul>
+      <div class="user-menu">
+        <div class="user-avatar">{{ current_user.email[0].upper() }}</div>
+        <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="container">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Gym <span class="accent">Tracker</span></h1>
+        <p class="page-header-sub">Log exercises, sets, reps and weight</p>
+      </div>
+      <div class="session-meta">
+        <div class="session-date-badge" id="gym-date">—</div>
+        <input type="text" id="session-name" class="session-name-field" placeholder="Session name (e.g. Push A)">
+      </div>
+    </div>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip" id="stats-strip">
+      <div class="strip-stat">
+        <div class="strip-val" id="stat-exercises">0</div>
+        <div class="strip-label">Exercises</div>
+      </div>
+      <div class="strip-stat">
+        <div class="strip-val" id="stat-total-sets">0</div>
+        <div class="strip-label">Total Sets</div>
+      </div>
+      <div class="strip-stat">
+        <div class="strip-val" id="stat-total-reps">0</div>
+        <div class="strip-label">Total Reps</div>
+      </div>
+      <div class="strip-stat">
+        <div class="strip-val" id="stat-total-vol">0</div>
+        <div class="strip-label">Volume (kg)</div>
+      </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="gym-layout">
+
+      <!-- SETS TABLE -->
+      <div class="cp-panel sets-panel">
+        <div class="section-title">
+          <i class="fas fa-list-ul"></i>
+          Session Log
+          <span style="margin-left:auto; font-family:var(--font-mono); font-size:0.62rem; color:var(--txt-low); letter-spacing:0.1em;" id="set-count-label">0 sets</span>
+        </div>
+        <div class="sets-table-wrapper">
+          <table class="sets-table">
+            <thead>
+              <tr>
+                <th>Exercise</th>
+                <th>Sets</th>
+                <th>Reps</th>
+                <th>Weight</th>
+                <th>RPE</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="gym-sets-tbody">
+              <tr class="empty-row">
+                <td colspan="7">
+                  <i class="fas fa-dumbbell"></i>
+                  No sets logged yet
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADD SET PANEL -->
+      <div class="cp-panel add-panel">
+        <div class="section-title">
+          <i class="fas fa-plus"></i>
+          Add <span class="title-accent">Set</span>
+        </div>
+
+        <form id="gym-add-set" class="add-form">
+
+          <div class="form-row single">
+            <div class="cp-field">
+              <label class="cp-label">
+                <span>Exercise</span>
+                <button type="button" id="open-exercise-browser" class="browse-btn">
+                  <i class="fas fa-search"></i> Browse
+                </button>
+              </label>
+              <input type="text" id="new-exercise" class="cp-input" placeholder="e.g. Bench Press" required>
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="cp-field">
+              <label class="cp-label">Muscle Group</label>
+              <input type="text" id="new-muscle" class="cp-input" placeholder="e.g. Chest">
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+
+          <div class="form-row triple">
+            <div class="cp-field">
+              <label class="cp-label">Sets</label>
+              <input type="number" id="new-sets" class="cp-input" value="3" min="1">
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">Reps</label>
+              <input type="number" id="new-reps" class="cp-input" value="8" min="1">
+            </div>
+            <div class="cp-field">
+              <label class="cp-label">RPE</label>
+              <input type="number" id="new-rpe" class="cp-input" placeholder="7" min="1" max="10">
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="cp-field">
+              <label class="cp-label">Weight (kg)</label>
+              <input type="number" id="new-weight" class="cp-input" value="0" step="0.5">
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="cp-field">
+              <label class="cp-label">Notes</label>
+              <input type="text" id="new-notes" class="cp-input" placeholder="e.g. last set AMRAP">
+            </div>
+          </div>
+
+          <div class="form-divider"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary-cp"><span>Add Set</span></button>
+            <a href="{{ url_for('dashboard') }}" class="btn-back-cp">
+              <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EXERCISE BROWSER MODAL -->
+  <div class="modal fade" id="exerciseBrowserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Find Exercise</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="exercise-search-form" class="row g-2 mb-3">
+            <div class="col-md-6">
+              <input type="text" id="exercise-search-query" class="form-control form-control-sm"
+                     placeholder="Search by name (e.g. bench, squat)" required>
+            </div>
+            <div class="col-md-4">
+              <select id="exercise-search-bodypart" class="form-select form-select-sm">
+                <option value="">Any body part</option>
+                <option value="chest">Chest</option>
+                <option value="back">Back</option>
+                <option value="shoulders">Shoulders</option>
+                <option value="upper legs">Upper legs</option>
+                <option value="lower legs">Lower legs</option>
+                <option value="arms">Arms</option>
+                <option value="core">Core</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-sm w-100 btn-search-modal">Search</button>
+            </div>
+          </form>
+          <div id="exercise-search-results" class="row g-2 small"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rain FX -->
+  <script>
+    ;(function(){
+      const count = 22;
+      for(let i = 0; i < count; i++){
+        const d = document.createElement('div');
+        d.className = 'rain-col';
+        d.style.cssText =
+          `left:${(i/count*100).toFixed(1)}%;` +
+          `height:${60 + Math.random()*140}px;` +
+          `--dur:${(5 + Math.random()*9).toFixed(1)}s;` +
+          `--delay:-${(Math.random()*12).toFixed(1)}s;`;
+        document.body.appendChild(d);
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ── Helpers ──────────────────────────────────────────────
+    function updateStripStats(sets) {
+      const exercises = [...new Set(sets.map(s => s.exercise_name))].length;
+      const totalSets = sets.reduce((a, s) => a + (s.sets || 1), 0);
+      const totalReps = sets.reduce((a, s) => a + (s.sets || 1) * (s.reps || 0), 0);
+      const totalVol  = sets.reduce((a, s) => a + (s.sets || 1) * (s.reps || 0) * (s.weight || 0), 0);
+
+      document.getElementById('stat-exercises').textContent = exercises;
+      document.getElementById('stat-total-sets').textContent = totalSets;
+      document.getElementById('stat-total-reps').textContent = totalReps;
+      document.getElementById('stat-total-vol').textContent = Math.round(totalVol);
+      document.getElementById('set-count-label').textContent = sets.length + ' ' + (sets.length === 1 ? 'set' : 'sets');
+    }
+
+    // ── Load today's workout ──────────────────────────────────
+    async function loadTodayWorkout() {
+      const res = await fetch('/api/workouts/today');
+      if (!res.ok) return;
+      const data = await res.json();
+      const session = data.session || {};
+      const sets = data.sets || [];
+
+      document.getElementById('gym-date').textContent = session.date || '—';
+      document.getElementById('session-name').value = session.name || '';
+
+      updateStripStats(sets);
+
+      const tbody = document.getElementById('gym-sets-tbody');
+
+      if (!sets.length) {
+        tbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="7">
+              <i class="fas fa-dumbbell"></i>
+              No sets logged yet
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = '';
+      sets.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div class="ex-name">${s.exercise_name}</div>
+            ${s.muscle_group ? `<div class="muscle-tag">${s.muscle_group}</div>` : ''}
+          </td>
+          <td><span class="metric-val sets">${s.sets}</span></td>
+          <td><span class="metric-val reps">${s.reps}</span></td>
+          <td><span class="metric-val weight">${s.weight}<small style="font-size:0.6rem;color:var(--txt-low);margin-left:2px;">kg</small></span></td>
+          <td>${s.rpe ? `<span class="rpe-pill">${s.rpe}</span>` : '<span style="color:var(--txt-low)">—</span>'}</td>
+          <td><span class="notes-text">${s.notes || '—'}</span></td>
+          <td><button class="btn-del" data-id="${s.id}"><i class="fas fa-times"></i></button></td>
+        `;
+        tr.querySelector('.btn-del').addEventListener('click', async () => {
+          await fetch('/api/workouts/set', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete', id: s.id })
+          });
+          loadTodayWorkout();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTodayWorkout();
+
+      // Session name save
+      document.getElementById('session-name').addEventListener('change', async (e) => {
+        await fetch('/api/workouts/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: e.target.value })
+        });
+      });
+
+      // Add set form
+      document.getElementById('gym-add-set').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          action: 'create',
+          exercise_name: document.getElementById('new-exercise').value,
+          muscle_group:  document.getElementById('new-muscle').value,
+          sets:   parseInt(document.getElementById('new-sets').value)   || 1,
+          reps:   parseInt(document.getElementById('new-reps').value)   || 8,
+          weight: parseFloat(document.getElementById('new-weight').value) || 0,
+          rpe:    document.getElementById('new-rpe').value   || null,
+          notes:  document.getElementById('new-notes').value || null,
+        };
+        const btn = document.querySelector('.btn-primary-cp span');
+        btn.textContent = 'Logging...';
+        await fetch('/api/workouts/set', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        btn.textContent = 'Add Set';
+        document.getElementById('gym-add-set').reset();
+        document.getElementById('new-sets').value   = 3;
+        document.getElementById('new-reps').value   = 8;
+        document.getElementById('new-weight').value = 0;
+        loadTodayWorkout();
+      });
+
+      // Exercise browser
+      const exerciseModalEl = document.getElementById('exerciseBrowserModal');
+      const exerciseModal   = new bootstrap.Modal(exerciseModalEl);
+      const resultsEl       = document.getElementById('exercise-search-results');
+
+      document.getElementById('open-exercise-browser').addEventListener('click', () => {
+        resultsEl.innerHTML = '';
+        document.getElementById('exercise-search-query').value = document.getElementById('new-exercise').value || '';
+        exerciseModal.show();
+      });
+
+      document.getElementById('exercise-search-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const query    = document.getElementById('exercise-search-query').value.trim();
+        const bodyPart = document.getElementById('exercise-search-bodypart').value;
+        if (!query) return;
+
+        resultsEl.innerHTML = `<div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--txt-mid);letter-spacing:0.1em;padding:1rem;">Scanning database...</div>`;
+
+        try {
+          const res = await fetch('/api/exercises/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query, body_part: bodyPart })
+          });
+          if (!res.ok) throw new Error('search failed');
+          const data = await res.json();
+          const list  = data.exercises || [];
+
+          if (!list.length) {
+            resultsEl.innerHTML = `<div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--txt-mid);padding:1rem;">No exercises found.</div>`;
+            return;
+          }
+
+          resultsEl.innerHTML = '';
+          list.forEach(ex => {
+            const col = document.createElement('div');
+            col.className = 'col-md-6';
+            col.innerHTML = `
+              <div class="ex-card">
+                <div class="ex-thumb">
+                  ${ex.gifUrl ? `<img src="${ex.gifUrl}" alt="${ex.name}">` : '<div style="width:70px;height:60px;background:var(--lift);display:flex;align-items:center;justify-content:center;"><i class="fas fa-dumbbell" style="color:var(--txt-low);font-size:1.2rem;"></i></div>'}
+                </div>
+                <div class="ex-info">
+                  <div class="ex-title">${ex.name}</div>
+                  <div class="ex-meta">
+                    <span>Target:</span> ${ex.target || '—'}<br>
+                    <span>Equipment:</span> ${ex.equipment || '—'}<br>
+                    <span>Body part:</span> ${ex.bodyPart || '—'}
+                  </div>
+                  <div class="btn-use-ex">
+                    <button type="button">USE THIS <i class="fas fa-arrow-right" style="font-size:0.55rem;"></i></button>
+                  </div>
+                </div>
+              </div>
+            `;
+            col.querySelector('button').addEventListener('click', () => {
+              document.getElementById('new-exercise').value = ex.name;
+              document.getElementById('new-muscle').value   = ex.target || '';
+              exerciseModal.hide();
+            });
+            resultsEl.appendChild(col);
+          });
+        } catch (err) {
+          console.error(err);
+          resultsEl.innerHTML = `<div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--red);padding:1rem;">Exercise search failed.</div>`;
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

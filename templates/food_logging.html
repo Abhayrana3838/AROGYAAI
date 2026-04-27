@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArogyaAI — Meal Log</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink:        #04070d;
+      --deep:       #070e1a;
+      --panel:      #0b1422;
+      --surface:    #101d30;
+      --lift:       #152338;
+      --edge:       rgba(255,210,0,0.12);
+
+      --gold:       #ffd200;
+      --gold-dim:   #b89500;
+      --gold-glow:  rgba(255,210,0,0.35);
+
+      --teal:       #00e8cc;
+      --teal-dim:   rgba(0,232,204,0.15);
+      --teal-glow:  rgba(0,232,204,0.3);
+
+      --red:        #ff2d55;
+      --red-dim:    rgba(255,45,85,0.15);
+
+      --green:      #39ff14;
+      --green-dim:  rgba(57,255,20,0.12);
+
+      --txt:        #d4e8f0;
+      --txt-mid:    #6a8fa8;
+      --txt-low:    #2a4a60;
+
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --font-body:    'Barlow', sans-serif;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--txt);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 60%, rgba(0,232,204,0.055) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 20%, rgba(255,210,0,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(57,255,20,0.03) 0%, transparent 50%);
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%);
+    }
+
+    .rain-col {
+      position: fixed; top: 0; width: 1px; pointer-events: none; z-index: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,232,204,0.18) 40%, rgba(255,210,0,0.12) 100%);
+      animation: rain-fall var(--dur) linear var(--delay) infinite;
+      opacity: 0;
+    }
+    @keyframes rain-fall {
+      0%   { transform: translateY(-100vh); opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: 0.6; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    .scan-beam {
+      position: fixed; left: 0; right: 0; height: 1px; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, transparent 0%, var(--teal) 30%, var(--gold) 70%, transparent 100%);
+      opacity: 0.25;
+      animation: scan-pass 12s linear infinite;
+      box-shadow: 0 0 12px var(--teal);
+    }
+    @keyframes scan-pass { 0% { top: -1px; } 100% { top: 100vh; } }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(7,14,26,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--edge);
+      padding: 0;
+    }
+    .navbar::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal) 30%, var(--gold) 70%, transparent);
+      opacity: 0.7;
+    }
+    .nav-container {
+      max-width: 1400px; margin: 0 auto; padding: 0 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      height: 60px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 0.12em;
+      color: var(--gold); text-decoration: none;
+      text-shadow: 0 0 20px var(--gold-glow), 0 0 60px rgba(255,210,0,0.15);
+    }
+    .logo i { font-size: 1.3rem; color: var(--teal); text-shadow: 0 0 14px var(--teal-glow); }
+    .nav-links { display: flex; gap: 0; list-style: none; }
+    .nav-link {
+      position: relative;
+      display: flex; align-items: center; height: 60px; padding: 0 1.2rem;
+      color: var(--txt-mid); text-decoration: none;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0.8rem; right: 0.8rem; height: 2px;
+      background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    .nav-link:hover { color: var(--txt); }
+    .nav-link.active { color: var(--gold); }
+    .nav-link.active::after, .nav-link:hover::after { transform: scaleX(1); }
+    .user-menu { display: flex; align-items: center; gap: 1rem; }
+    .user-avatar {
+      width: 36px; height: 36px;
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      background: linear-gradient(135deg, var(--teal), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1rem; color: var(--ink);
+      cursor: pointer; transition: filter 0.2s;
+    }
+    .user-avatar:hover { filter: brightness(1.2); }
+
+    /* CONTAINER */
+    .container {
+      position: relative; z-index: 2;
+      max-width: 1400px; margin: 0 auto;
+      padding: 2.5rem 2rem 6rem;
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2.5rem; padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--edge);
+      position: relative;
+      animation: fade-up 0.45s cubic-bezier(.4,0,.2,1) both;
+    }
+    .page-header::after {
+      content: '';
+      position: absolute; bottom: -1px; left: 0; width: 200px; height: 1px;
+      background: linear-gradient(90deg, var(--green), transparent);
+      box-shadow: 0 0 10px rgba(57,255,20,0.4);
+    }
+    .page-header h1 {
+      font-family: var(--font-display); font-size: 3.2rem;
+      letter-spacing: 0.06em; line-height: 1; color: var(--txt);
+    }
+    .page-header h1 .accent { color: var(--green); text-shadow: 0 0 30px rgba(57,255,20,0.4); }
+    .page-header-sub {
+      font-family: var(--font-mono); font-size: 0.9rem;
+      color: var(--txt-mid); letter-spacing: 0.05em; margin-top: 0.5rem;
+    }
+    .page-header-sub::before { content: '// '; color: var(--green); }
+
+    /* MACROS STRIP */
+    .macros-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--edge);
+      border: 1px solid var(--edge);
+      margin-bottom: 2rem;
+      animation: fade-up 0.5s cubic-bezier(.4,0,.2,1) 0.04s both;
+    }
+    .macro-stat {
+      background: var(--panel); padding: 1.1rem 1.25rem;
+      position: relative; overflow: hidden; transition: background 0.2s;
+    }
+    .macro-stat:hover { background: var(--surface); }
+    .macro-stat::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .macro-stat:nth-child(1)::before { background: linear-gradient(90deg, var(--gold),   transparent); }
+    .macro-stat:nth-child(2)::before { background: linear-gradient(90deg, var(--red),    transparent); }
+    .macro-stat:nth-child(3)::before { background: linear-gradient(90deg, var(--teal),   transparent); }
+    .macro-stat:nth-child(4)::before { background: linear-gradient(90deg, var(--green),  transparent); }
+    .macro-stat-val {
+      font-family: var(--font-display); font-size: 1.9rem;
+      letter-spacing: 0.04em; line-height: 1;
+    }
+    .macro-stat:nth-child(1) .macro-stat-val { color: var(--gold); text-shadow: 0 0 12px var(--gold-glow); }
+    .macro-stat:nth-child(2) .macro-stat-val { color: var(--red); }
+    .macro-stat:nth-child(3) .macro-stat-val { color: var(--teal); }
+    .macro-stat:nth-child(4) .macro-stat-val { color: var(--green); }
+    .macro-stat-label {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low); margin-top: 0.2rem;
+    }
+
+    /* MAIN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      animation: fade-up 0.55s cubic-bezier(.4,0,.2,1) 0.08s both;
+    }
+
+    /* PANEL BASE */
+    .cp-panel {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      position: relative; overflow: hidden;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--txt); display: flex; align-items: center; gap: 0.6rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--edge);
+    }
+    .section-title i { font-size: 0.85rem; color: var(--teal); }
+    .section-title .t-accent { color: var(--green); }
+
+    /* SEARCH PANEL */
+    .search-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--teal) 50%, transparent);
+    }
+
+    .search-body { padding: 1.25rem 1.5rem; }
+
+    .search-bar {
+      display: flex; gap: 0; margin-bottom: 1.25rem;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-right: 0;
+      color: var(--txt);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      padding: 0.65rem 1rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .search-input:focus {
+      background: var(--lift);
+      border-color: rgba(0,232,204,0.4);
+    }
+    .search-input::placeholder { color: var(--txt-low); }
+
+    .btn-search {
+      background: transparent;
+      border: 1px solid rgba(0,232,204,0.4);
+      color: var(--teal);
+      font-family: var(--font-mono); font-size: 0.7rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.65rem 1.2rem;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .btn-search::before {
+      content: '';
+      position: absolute; inset: 0; background: var(--teal);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.2s cubic-bezier(.4,0,.2,1);
+      z-index: 0;
+    }
+    .btn-search span { position: relative; z-index: 1; }
+    .btn-search:hover { color: var(--ink); }
+    .btn-search:hover::before { transform: scaleX(1); }
+
+    /* Search results */
+    .search-results { display: flex; flex-direction: column; gap: 0; max-height: 340px; overflow-y: auto; }
+
+    .food-result-item {
+      background: transparent;
+      border: 0; border-bottom: 1px solid rgba(255,210,0,0.07);
+      padding: 0.75rem 0.9rem;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; text-align: left; width: 100%;
+      transition: background 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .food-result-item::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+      background: var(--teal);
+      transform: scaleY(0); transform-origin: bottom;
+      transition: transform 0.2s cubic-bezier(.4,0,.2,1);
+    }
+    .food-result-item:hover { background: var(--surface); }
+    .food-result-item:hover::before { transform: scaleY(1); }
+    .food-result-item:last-child { border-bottom: 0; }
+    .food-result-item.selected {
+      background: var(--teal-dim);
+      border-left: 2px solid var(--teal);
+    }
+
+    .food-name {
+      font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.08em;
+      color: var(--txt); margin-bottom: 0.15rem;
+    }
+    .food-serving {
+      font-family: var(--font-mono); font-size: 0.6rem; color: var(--txt-low);
+      letter-spacing: 0.08em;
+    }
+    .food-macros-right { text-align: right; flex-shrink: 0; }
+    .food-cal {
+      font-family: var(--font-display); font-size: 1.1rem;
+      letter-spacing: 0.05em; color: var(--gold);
+      text-shadow: 0 0 10px var(--gold-glow);
+    }
+    .food-macro-pills {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      color: var(--txt-low); letter-spacing: 0.06em; margin-top: 0.1rem;
+    }
+    .food-source-tag {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 0.52rem; letter-spacing: 0.1em;
+      color: var(--teal); background: var(--teal-dim);
+      border: 1px solid rgba(0,232,204,0.15);
+      padding: 0.1rem 0.4rem; margin-left: 0.4rem;
+    }
+
+    .search-empty {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      color: var(--txt-low); letter-spacing: 0.1em;
+      text-align: center; padding: 2rem 1rem;
+    }
+    .search-empty i { display: block; font-size: 2rem; opacity: 0.1; color: var(--teal); margin-bottom: 0.5rem; }
+
+    /* LOG PANEL */
+    .log-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    }
+
+    .log-body { padding: 1.25rem 1.5rem; }
+
+    /* Selected food display */
+    .selected-food-box {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-left: 3px solid var(--teal);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .selected-food-box.has-food { border-left-color: var(--green); }
+    .selected-food-box-label {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low); margin-bottom: 0.4rem;
+    }
+    .selected-food-name {
+      font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.08em;
+      color: var(--teal);
+    }
+    .selected-food-name.has-food { color: var(--green); text-shadow: 0 0 12px rgba(57,255,20,0.3); }
+    .selected-food-sub {
+      font-family: var(--font-mono); font-size: 0.62rem;
+      color: var(--txt-low); letter-spacing: 0.06em;
+      margin-top: 0.25rem;
+    }
+
+    /* Inline nutrient preview */
+    .nutrient-preview {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem; margin-bottom: 1.25rem;
+    }
+    .nutrient-mini {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      padding: 0.6rem 0.5rem; text-align: center;
+      transition: background 0.2s;
+    }
+    .nutrient-mini-val {
+      font-family: var(--font-display); font-size: 1.1rem;
+      letter-spacing: 0.05em; line-height: 1;
+    }
+    .nutrient-mini:nth-child(1) .nutrient-mini-val { color: var(--gold); }
+    .nutrient-mini:nth-child(2) .nutrient-mini-val { color: var(--red); }
+    .nutrient-mini:nth-child(3) .nutrient-mini-val { color: var(--teal); }
+    .nutrient-mini:nth-child(4) .nutrient-mini-val { color: var(--green); }
+    .nutrient-mini-label {
+      font-family: var(--font-mono); font-size: 0.55rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--txt-low); margin-top: 0.2rem;
+    }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+
+    .cp-field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .cp-label {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--txt-low);
+    }
+    .cp-input, .cp-select {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-bottom: 1px solid rgba(57,255,20,0.2);
+      color: var(--txt);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      padding: 0.55rem 0.9rem;
+      outline: none; width: 100%;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-appearance: none; appearance: none;
+      border-radius: 0;
+    }
+    .cp-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%236a8fa8' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 0.9rem center;
+      padding-right: 2rem;
+    }
+    .cp-input:focus, .cp-select:focus {
+      background: var(--lift);
+      border-color: rgba(57,255,20,0.35);
+      border-bottom-color: var(--green);
+      box-shadow: 0 2px 0 rgba(57,255,20,0.15);
+    }
+    .cp-select option { background: var(--deep); color: var(--txt); }
+
+    .btn-log {
+      background: transparent;
+      border: 1px solid rgba(57,255,20,0.4);
+      color: var(--green);
+      font-family: var(--font-display); font-size: 1rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.75rem 1.5rem; cursor: pointer; width: 100%;
+      position: relative; overflow: hidden;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: color 0.25s, border-color 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    }
+    .btn-log::before {
+      content: '';
+      position: absolute; inset: 0; background: var(--green);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      z-index: 0;
+    }
+    .btn-log span, .btn-log i { position: relative; z-index: 1; }
+    .btn-log:hover:not(:disabled) { color: var(--ink); }
+    .btn-log:hover:not(:disabled)::before { transform: scaleX(1); }
+    .btn-log:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .log-message {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.1em; margin-top: 0.75rem; text-align: center;
+      min-height: 1.2em;
+    }
+    .log-message.success { color: var(--green); }
+    .log-message.error   { color: var(--red); }
+
+    /* TODAY LOG TABLE */
+    .today-panel {
+      animation: fade-up 0.6s cubic-bezier(.4,0,.2,1) 0.12s both;
+    }
+    .today-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--green) 30%, var(--gold) 70%, transparent);
+    }
+
+    .today-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--edge);
+    }
+    .today-header-title {
+      font-family: var(--font-display); font-size: 1.05rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--txt);
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .today-header-title i { font-size: 0.85rem; color: var(--teal); }
+
+    .btn-refresh {
+      background: transparent;
+      border: 1px solid var(--edge);
+      color: var(--txt-mid);
+      font-family: var(--font-mono); font-size: 0.62rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.4rem 0.85rem; cursor: pointer;
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-refresh:hover { color: var(--teal); border-color: rgba(0,232,204,0.3); }
+
+    /* Log Table */
+    .log-table-wrapper { overflow-x: auto; }
+
+    .log-table {
+      width: 100%; border-collapse: collapse;
+      font-family: var(--font-mono); font-size: 0.72rem;
+    }
+    .log-table thead tr { border-bottom: 1px solid var(--edge); }
+    .log-table thead th {
+      padding: 0.75rem 1rem;
+      text-align: left; color: var(--txt-low);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      font-weight: 400; white-space: nowrap;
+    }
+    .log-table thead th:first-child { padding-left: 1.5rem; }
+    .log-table thead th.r { text-align: right; }
+    .log-table thead th:last-child { padding-right: 1.5rem; text-align: right; }
+
+    .log-table tbody tr {
+      border-bottom: 1px solid rgba(255,210,0,0.06);
+      transition: background 0.15s;
+    }
+    .log-table tbody tr:hover { background: var(--surface); }
+    .log-table tbody tr:last-child { border-bottom: 0; }
+
+    .log-table tbody td {
+      padding: 0.85rem 1rem; color: var(--txt);
+      vertical-align: middle;
+    }
+    .log-table tbody td:first-child { padding-left: 1.5rem; }
+    .log-table tbody td:last-child { padding-right: 1.5rem; text-align: right; }
+
+    .time-cell {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--txt-mid); letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .food-cell-name {
+      font-family: var(--font-display); font-size: 0.9rem;
+      letter-spacing: 0.08em; color: var(--txt);
+    }
+    .meal-badge {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.55rem;
+      border: 1px solid;
+    }
+    .meal-badge.breakfast { color: var(--gold);  border-color: rgba(255,210,0,0.25);  background: rgba(255,210,0,0.07); }
+    .meal-badge.lunch     { color: var(--teal);  border-color: rgba(0,232,204,0.2);   background: var(--teal-dim); }
+    .meal-badge.dinner    { color: #b06aff;      border-color: rgba(176,106,255,0.25);background: rgba(176,106,255,0.07); }
+    .meal-badge.snack     { color: var(--red);   border-color: rgba(255,45,85,0.2);   background: var(--red-dim); }
+    .meal-badge.other     { color: var(--txt-mid);border-color: var(--edge); }
+
+    .kcal-cell {
+      font-family: var(--font-display); font-size: 1.1rem;
+      color: var(--gold); text-shadow: 0 0 8px var(--gold-glow);
+      letter-spacing: 0.05em; text-align: right;
+    }
+    .macros-cell {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      color: var(--txt-low); letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .macros-cell .p { color: var(--red); }
+    .macros-cell .c { color: var(--teal); }
+    .macros-cell .f { color: var(--green); }
+
+    .empty-row td {
+      text-align: center; padding: 3.5rem 1.5rem;
+      color: var(--txt-low); letter-spacing: 0.1em;
+    }
+    .empty-row td i { display: block; font-size: 2.5rem; opacity: 0.08; color: var(--green); margin-bottom: 0.75rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .macros-strip { grid-template-columns: repeat(2, 1fr); }
+      .nutrient-preview { grid-template-columns: repeat(2, 1fr); }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.3; filter: invert(1); }
+  </style>
+</head>
+<body>
+
+  <div class="scan-beam"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('dashboard') }}" class="logo">
+        <i class="fas fa-brain"></i>
+        ArogyaAI
+      </a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('dashboard') }}"         class="nav-link">Dashboard</a></li>
+        <li><a href="{{ url_for('calories_page') }}"     class="nav-link">Food Analysis</a></li>
+        <li><a href="{{ url_for('food_logging_page') }}" class="nav-link active">Meal Log</a></li>
+        <li><a href="{{ url_for('gym') }}"               class="nav-link">Fitness</a></li>
+        <li><a href="{{ url_for('body_analysis') }}"     class="nav-link">Health</a></li>
+        <li><a href="{{ url_for('rag_chat') }}"          class="nav-link">AI Coach</a></li>
+      </ul>
+      <div class="user-menu">
+        <div class="user-avatar">{{ current_user.email[0].upper() }}</div>
+        <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="container">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div>
+        <h1>Meal <span class="accent">Log</span></h1>
+        <p class="page-header-sub">Search your food database and log meals with accurate macros</p>
+      </div>
+    </div>
+
+    <!-- MACROS STRIP -->
+    <div class="macros-strip" id="macros-strip">
+      <div class="macro-stat">
+        <div class="macro-stat-val" id="strip-cal">—</div>
+        <div class="macro-stat-label">Calories Today</div>
+      </div>
+      <div class="macro-stat">
+        <div class="macro-stat-val" id="strip-protein">—</div>
+        <div class="macro-stat-label">Protein (g)</div>
+      </div>
+      <div class="macro-stat">
+        <div class="macro-stat-val" id="strip-carbs">—</div>
+        <div class="macro-stat-label">Carbs (g)</div>
+      </div>
+      <div class="macro-stat">
+        <div class="macro-stat-val" id="strip-fat">—</div>
+        <div class="macro-stat-label">Fat (g)</div>
+      </div>
+    </div>
+
+    <!-- SEARCH + LOG PANELS -->
+    <div class="main-grid">
+
+      <!-- SEARCH -->
+      <div class="cp-panel search-panel">
+        <div class="section-title">
+          <i class="fas fa-search"></i>
+          Search <span class="t-accent">Foods</span>
+        </div>
+        <div class="search-body">
+          <form id="food-search-form">
+            <div class="search-bar">
+              <input type="text" id="food-search-input" class="search-input"
+                     placeholder="e.g. Apple, Brown Rice, Chicken Breast" required>
+              <button class="btn-search" type="submit"><span>Search</span></button>
+            </div>
+          </form>
+          <div id="food-search-results" class="search-results">
+            <div class="search-empty">
+              <i class="fas fa-utensils"></i>
+              Search for a food to begin
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="cp-panel log-panel">
+        <div class="section-title">
+          <i class="fas fa-plus-circle"></i>
+          Log <span class="t-accent">Selected Food</span>
+        </div>
+        <div class="log-body">
+
+          <div class="selected-food-box" id="selected-food-box">
+            <div class="selected-food-box-label">Selected Food</div>
+            <div class="selected-food-name" id="selected-food-label">None selected</div>
+            <div class="selected-food-sub" id="selected-food-sub"></div>
+          </div>
+
+          <div class="nutrient-preview" id="nutrient-preview">
+            <div class="nutrient-mini">
+              <div class="nutrient-mini-val" id="prev-cal">—</div>
+              <div class="nutrient-mini-label">kcal</div>
+            </div>
+            <div class="nutrient-mini">
+              <div class="nutrient-mini-val" id="prev-prot">—</div>
+              <div class="nutrient-mini-label">Protein</div>
+            </div>
+            <div class="nutrient-mini">
+              <div class="nutrient-mini-val" id="prev-carb">—</div>
+              <div class="nutrient-mini-label">Carbs</div>
+            </div>
+            <div class="nutrient-mini">
+              <div class="nutrient-mini-val" id="prev-fat">—</div>
+              <div class="nutrient-mini-label">Fat</div>
+            </div>
+          </div>
+
+          <form id="log-food-form">
+            <div class="form-row-2">
+              <div class="cp-field">
+                <label class="cp-label">Quantity</label>
+                <input type="number" step="0.1" min="0.1" id="log-quantity" class="cp-input" value="1">
+              </div>
+              <div class="cp-field">
+                <label class="cp-label">Meal Type</label>
+                <select id="log-meal-type" class="cp-select">
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack" selected>Snack</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-log" id="log-food-btn" disabled>
+              <i class="fas fa-check"></i>
+              <span>Log Food</span>
+            </button>
+            <div class="log-message" id="log-food-message"></div>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TODAY LOG -->
+    <div class="cp-panel today-panel">
+      <div class="today-header">
+        <div class="today-header-title">
+          <i class="fas fa-history"></i>
+          Today's Logged Meals
+        </div>
+        <button id="refresh-today-log" class="btn-refresh">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+      <div class="log-table-wrapper">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Food</th>
+              <th>Meal</th>
+              <th class="r">kcal</th>
+              <th>Macros</th>
+            </tr>
+          </thead>
+          <tbody id="today-log-tbody">
+            <tr class="empty-row">
+              <td colspan="5">
+                <i class="fas fa-bowl-food"></i>
+                No meals logged yet today
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Rain FX -->
+  <script>
+    ;(function(){
+      const count = 22;
+      for(let i = 0; i < count; i++){
+        const d = document.createElement('div');
+        d.className = 'rain-col';
+        d.style.cssText =
+          `left:${(i/count*100).toFixed(1)}%;` +
+          `height:${60 + Math.random()*140}px;` +
+          `--dur:${(5 + Math.random()*9).toFixed(1)}s;` +
+          `--delay:-${(Math.random()*12).toFixed(1)}s;`;
+        document.body.appendChild(d);
+      }
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let selectedFood = null;
+
+    // ── API helpers ───────────────────────────────────────────
+    async function searchFoods(query) {
+      const res = await fetch('/api/search_food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+      if (!res.ok) throw new Error('Search failed');
+      return res.json();
+    }
+
+    async function logLocalFood(food_id, quantity, meal_type) {
+      const res = await fetch('/api/log_food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ food_id, quantity, meal_type })
+      });
+      if (!res.ok) throw new Error('Log failed');
+      return res.json();
+    }
+
+    async function logUsdaFood(food, quantity, meal_type) {
+      const res = await fetch('/api/log_usda_food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: food.name, quantity, meal_type,
+          calories: food.calories,
+          protein_g: food.protein_g,
+          fat_g: food.fat_g,
+          carbs_g: food.carbs_g,
+        })
+      });
+      if (!res.ok) throw new Error('Log failed');
+      return res.json();
+    }
+
+    // ── Load today's log ──────────────────────────────────────
+    async function loadTodayLog() {
+      try {
+        const res  = await fetch('/api/food_day_summary');
+        if (!res.ok) throw new Error('Failed');
+        const data = await res.json();
+        const meals = data.meals || [];
+
+        // Update macros strip
+        const totCal  = meals.reduce((a,m) => a + (m.calories||0), 0);
+        const totProt = meals.reduce((a,m) => a + (m.protein||0), 0);
+        const totCarb = meals.reduce((a,m) => a + (m.carbs||0), 0);
+        const totFat  = meals.reduce((a,m) => a + (m.fat||0), 0);
+        document.getElementById('strip-cal').textContent    = Math.round(totCal);
+        document.getElementById('strip-protein').textContent= Math.round(totProt);
+        document.getElementById('strip-carbs').textContent  = Math.round(totCarb);
+        document.getElementById('strip-fat').textContent    = Math.round(totFat);
+
+        const tbody = document.getElementById('today-log-tbody');
+        if (!meals.length) {
+          tbody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="5">
+                <i class="fas fa-bowl-food"></i>
+                No meals logged yet today
+              </td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = '';
+        meals.forEach(m => {
+          const tr = document.createElement('tr');
+          const mealClass = (m.meal_type || 'other').toLowerCase();
+          tr.innerHTML = `
+            <td class="time-cell">${m.time || '—'}</td>
+            <td><div class="food-cell-name">${m.name}</div></td>
+            <td><span class="meal-badge ${mealClass}">${m.meal_type || 'other'}</span></td>
+            <td class="kcal-cell">${Math.round(m.calories)}</td>
+            <td class="macros-cell">
+              <span class="p">P:${Math.round(m.protein)}g</span>&nbsp;
+              <span class="c">C:${Math.round(m.carbs)}g</span>&nbsp;
+              <span class="f">F:${Math.round(m.fat)}g</span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch(e) {
+        console.error(e);
+      }
+    }
+
+    // ── Select food helper ────────────────────────────────────
+    function selectFood(f) {
+      selectedFood = f;
+      const qty = parseFloat(document.getElementById('log-quantity').value) || 1;
+      const multiplier = qty;
+
+      const box = document.getElementById('selected-food-box');
+      box.classList.add('has-food');
+
+      const nameEl = document.getElementById('selected-food-label');
+      nameEl.classList.add('has-food');
+      nameEl.textContent = f.name + (f.source === 'usda' ? '' : '');
+
+      document.getElementById('selected-food-sub').textContent =
+        (f.serving_qty ? `${f.serving_qty} ${f.serving_unit || ''}` : '') +
+        (f.source === 'usda' ? '  •  USDA' : '  •  Local DB');
+
+      // Nutrient preview
+      document.getElementById('prev-cal').textContent  = Math.round((f.calories   || 0) * multiplier);
+      document.getElementById('prev-prot').textContent = Math.round((f.protein_g  || 0) * multiplier) + 'g';
+      document.getElementById('prev-carb').textContent = Math.round((f.carbs_g    || 0) * multiplier) + 'g';
+      document.getElementById('prev-fat').textContent  = Math.round((f.fat_g      || 0) * multiplier) + 'g';
+
+      document.getElementById('log-food-btn').disabled = false;
+
+      // Highlight selected row
+      document.querySelectorAll('.food-result-item').forEach(el => el.classList.remove('selected'));
+    }
+
+    // ── DOM ready ─────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTodayLog();
+
+      // Quantity change updates nutrient preview
+      document.getElementById('log-quantity').addEventListener('input', () => {
+        if (selectedFood) selectFood(selectedFood);
+      });
+
+      // Search
+      document.getElementById('food-search-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = document.getElementById('food-search-input').value.trim();
+        if (!q) return;
+
+        const resultsEl = document.getElementById('food-search-results');
+        resultsEl.innerHTML = `<div class="search-empty"><i class="fas fa-circle-notch fa-spin" style="opacity:0.4;font-size:1.5rem;"></i><br>Scanning database...</div>`;
+
+        try {
+          const data  = await searchFoods(q);
+          const foods = data.foods || [];
+
+          if (!foods.length) {
+            resultsEl.innerHTML = `<div class="search-empty"><i class="fas fa-magnifying-glass"></i>No results for "${q}"</div>`;
+            return;
+          }
+
+          resultsEl.innerHTML = '';
+          foods.forEach(f => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'food-result-item';
+            btn.innerHTML = `
+              <div>
+                <div class="food-name">${f.name}${f.source === 'usda' ? '<span class="food-source-tag">USDA</span>' : ''}</div>
+                <div class="food-serving">${f.serving_qty || ''} ${f.serving_unit || ''}</div>
+              </div>
+              <div class="food-macros-right">
+                <div class="food-cal">${Math.round(f.calories || 0)} <small style="font-size:0.6rem;color:var(--txt-low);">kcal</small></div>
+                <div class="food-macro-pills">P:${Math.round(f.protein_g||0)}g&nbsp;C:${Math.round(f.carbs_g||0)}g&nbsp;F:${Math.round(f.fat_g||0)}g</div>
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('.food-result-item').forEach(el => el.classList.remove('selected'));
+              btn.classList.add('selected');
+              selectFood(f);
+            });
+            resultsEl.appendChild(btn);
+          });
+        } catch(err) {
+          console.error(err);
+          resultsEl.innerHTML = `<div class="search-empty" style="color:var(--red);">Search failed — please retry</div>`;
+        }
+      });
+
+      // Log food
+      document.getElementById('log-food-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!selectedFood) return;
+
+        const quantity  = parseFloat(document.getElementById('log-quantity').value) || 1;
+        const mealType  = document.getElementById('log-meal-type').value || 'snack';
+        const btn       = document.getElementById('log-food-btn');
+        const msgEl     = document.getElementById('log-food-message');
+
+        btn.disabled = true;
+        msgEl.className = 'log-message';
+        msgEl.textContent = 'Logging...';
+
+        try {
+          if (selectedFood.source === 'usda') {
+            await logUsdaFood(selectedFood, quantity, mealType);
+          } else {
+            await logLocalFood(selectedFood.id, quantity, mealType);
+          }
+          msgEl.className = 'log-message success';
+          msgEl.textContent = `✓ ${selectedFood.name} logged successfully`;
+          await loadTodayLog();
+
+          // Refresh dashboard stats if user is on dashboard page
+          if (window.location.pathname === '/dashboard') {
+            // Trigger dashboard stats refresh
+            setTimeout(() => {
+              fetch('/api/food_day_summary')
+                .then(res => res.json())
+                .then(data => {
+                  // Update today's totals
+                  const totalCalEl = document.querySelector('.stat-card.calories .stat-value');
+                  const totalProtEl = document.querySelector('.stat-card.protein .stat-value');
+                  const totalCarbsEl = document.querySelector('.stat-card.carbs .stat-value');
+                  const totalFatEl = document.querySelector('.stat-card.fat .stat-value');
+                  
+                  if (totalCalEl) totalCalEl.textContent = Math.round(data.total_calories || 0);
+                  if (totalProtEl) totalProtEl.textContent = Math.round(data.total_protein || 0) + 'g';
+                  if (totalCarbsEl) totalCarbsEl.textContent = Math.round(data.total_carbs || 0) + 'g';
+                  if (totalFatEl) totalFatEl.textContent = Math.round(data.total_fat || 0) + 'g';
+                  
+                  // Update progress bars
+                  updateProgressBars();
+                })
+                .catch(err => console.error('Error refreshing dashboard:', err));
+            }, 500);
+          }
+        } catch(err) {
+          console.error(err);
+          msgEl.className = 'log-message error';
+          msgEl.textContent = '✕ Could not log food — please retry';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Refresh button
+      document.getElementById('refresh-today-log').addEventListener('click', () => loadTodayLog());
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Logging - Calorie Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+            overflow: hidden;
+        }
+        .card-header {
+            background-color: #4e73df;
+            color: white;
+            font-weight: 600;
+            border-bottom: none;
+            padding: 15px 20px;
+        }
+        .progress {
+            height: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .progress-bar {
+            background-color: #4e73df;
+        }
+        .food-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+        .food-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+        }
+        .btn-primary {
+            background-color: #4e73df;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+        }
+        .btn-primary:hover {
+            background-color: #2e59d9;
+        }
+        .nutrition-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .nutrition-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4e73df;
+        }
+        .nutrition-label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        #food3dView {
+            width: 100%;
+            height: 300px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-md-8">
+                <!-- 3D Food Visualization -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-utensils me-2"></i>Food Visualization
+                    </div>
+                    <div class="card-body">
+                        <div id="food3dView"></div>
+                        <div class="text-center mt-3">
+                            <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#detectFoodModal">
+                                <i class="fas fa-camera me-2"></i>Detect Food
+                            </button>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addFoodModal">
+                                <i class="fas fa-plus-circle me-2"></i>Add Food Manually
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Meals -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-list-ul me-2"></i>Today's Meals
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="mealsList">
+                            <!-- Meals will be populated here by JavaScript -->
+                            <div class="text-center p-4 text-muted">
+                                <i class="fas fa-utensils fa-3x mb-3"></i>
+                                <p>No meals logged yet. Add a meal to get started!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-md-4">
+                <!-- Daily Progress -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie me-2"></i>Daily Progress
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h4 id="caloriesConsumed">0</h4>
+                            <div class="nutrition-label">of <span id="targetCalories">2500</span> calories</div>
+                            <div class="progress">
+                                <div id="caloriesProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="nutrition-card">
+                                    <div class="nutrition-value" id="proteinValue">0g</div>
+                                    <div class="nutrition-label">Protein</div>
+                                    <div class="progress mt-2">
+                                        <div id="proteinProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="text-muted"><span id="proteinTarget">0g</span> target</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="nutrition-card">
+                                    <div class="nutrition-value" id="carbsValue">0g</div>
+                                    <div class="nutrition-label">Carbs</div>
+                                    <div class="progress mt-2">
+                                        <div id="carbsProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="text-muted"><span id="carbsTarget">0g</span> target</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="nutrition-card">
+                                    <div class="nutrition-value" id="fatValue">0g</div>
+                                    <div class="nutrition-label">Fat</div>
+                                    <div class="progress mt-2">
+                                        <div id="fatProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="text-muted"><span id="fatTarget">0g</span> target</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="nutrition-card">
+                                    <div class="nutrition-value" id="fiberValue">0g</div>
+                                    <div class="nutrition-label">Fiber</div>
+                                    <div class="progress mt-2">
+                                        <div id="fiberProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="text-muted"><span id="fiberTarget">0g</span> target</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i>Nutrition Summary
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Remaining Calories:</span>
+                            <strong id="remainingCalories">2500</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Protein Needed:</span>
+                            <strong id="proteinNeeded">150g</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Carbs Needed:</span>
+                            <strong id="carbsNeeded">300g</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Fat Needed:</span>
+                            <strong id="fatNeeded">65g</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Food Manually Modal -->
+    <div class="modal fade" id="addFoodModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Food Manually</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addFoodForm">
+                        <div class="mb-3">
+                            <label class="form-label">Food Name</label>
+                            <input type="text" class="form-control" id="foodName" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="foodQuantity" value="1" min="0.1" step="0.1" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Unit</label>
+                                <select class="form-select" id="foodUnit">
+                                    <option value="g">g</option>
+                                    <option value="ml">ml</option>
+                                    <option value="pcs">pcs</option>
+                                    <option value="cups">cups</option>
+                                    <option value="tbsp">tbsp</option>
+                                    <option value="tsp">tsp</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Calories (kcal)</label>
+                            <input type="number" class="form-control" id="foodCalories" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Protein (g)</label>
+                                <input type="number" class="form-control" id="foodProtein" step="0.1">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Carbs (g)</label>
+                                <input type="number" class="form-control" id="foodCarbs" step="0.1">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Fat (g)</label>
+                                <input type="number" class="form-control" id="foodFat" step="0.1">
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Add Food</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detect Food Modal -->
+    <div class="modal fade" id="detectFoodModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detect Food</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="cameraContainer" style="display: none;">
+                        <video id="cameraFeed" width="100%" autoplay playsinline></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                    </div>
+                    <div id="detectionPlaceholder">
+                        <i class="fas fa-camera fa-4x mb-3 text-muted"></i>
+                        <p>Click the button below to start your camera and detect food</p>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button id="startCameraBtn" class="btn btn-primary">
+                            <i class="fas fa-camera me-2"></i>Start Camera
+                        </button>
+                        <button id="captureBtn" class="btn btn-success" style="display: none;">
+                            <i class="fas fa-camera me-2"></i>Capture & Detect
+                        </button>
+                        <button id="stopCameraBtn" class="btn btn-outline-secondary" style="display: none;">
+                            <i class="fas fa-stop me-2"></i>Stop Camera
+                        </button>
+                    </div>
+                    <div id="detectionResults" class="mt-3" style="display: none;">
+                        <h6>Detected Food:</h6>
+                        <div id="detectedFoodList" class="list-group">
+                            <!-- Detected food items will be added here -->
+                        </div>
+                        <div class="mt-3">
+                            <button id="addDetectedFoodBtn" class="btn btn-primary" disabled>
+                                <i class="fas fa-plus-circle me-2"></i>Add to Log
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Global variables
+        let scene, camera, renderer, foodMesh;
+        let stream = null;
+        let selectedFood = null;
+        
+        // Nutrition data (in grams)
+        let nutritionData = {
+            protein: 0,
+            carbs: 0,
+            fat: 0,
+            fiber: 0,
+            calories: 0
+        };
+
+        // User targets (default values, will be updated from server)
+        let userTargets = {
+            calories: 2500,
+            protein: 150,
+            carbs: 300,
+            fat: 65,
+            fiber: 30
+        };
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            init3DView();
+            loadUserData();
+            setupEventListeners();
+            loadTodaysMeals();
+        });
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Add food form submission
+            document.getElementById('addFoodForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addFoodManually();
+            });
+
+            // Camera controls
+            document.getElementById('startCameraBtn').addEventListener('click', startCamera);
+            document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
+            document.getElementById('captureBtn').addEventListener('click', captureAndDetect);
+            document.getElementById('addDetectedFoodBtn').addEventListener('click', addDetectedFood);
+
+            // Update nutrition values when inputs change
+            ['foodCalories', 'foodProtein', 'foodCarbs', 'foodFat'].forEach(id => {
+                document.getElementById(id).addEventListener('input', calculateNutrition);
+            });
+        }
+
+        // Initialize 3D view
+        function init3DView() {
+            const container = document.getElementById('food3dView');
+            
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8f9fa);
+            
+            // Create camera
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // Create renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+            
+            // Add lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // Add a simple sphere as a placeholder
+            const geometry = new THREE.SphereGeometry(1, 32, 32);
+            const material = new THREE.MeshPhongMaterial({ 
+                color: 0x4e73df,
+                shininess: 50,
+                transparent: true,
+                opacity: 0.9
+            });
+            foodMesh = new THREE.Mesh(geometry, material);
+            scene.add(foodMesh);
+            
+            // Handle window resize
+            window.addEventListener('resize', onWindowResize);
+            
+            // Start animation loop
+            animate();
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotate the food mesh
+            if (foodMesh) {
+                foodMesh.rotation.x += 0.005;
+                foodMesh.rotation.y += 0.01;
+            }
+            
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        function onWindowResize() {
+            const container = document.getElementById('food3dView');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // Load user data from server
+        function loadUserData() {
+            // In a real app, you would fetch this from your backend
+            // Example: fetch('/api/user/targets').then(...)
+            
+            // For demo purposes, we'll use the default values set above
+            updateNutritionDisplay();
+        }
+
+        // Load today's meals
+        function loadTodaysMeals() {
+            // In a real app, you would fetch this from your backend
+            // Example: fetch('/api/meals/today').then(...)
+            
+            // For demo purposes, we'll use an empty array
+            updateMealsList([]);
+        }
+
+        // Add food manually
+        function addFoodManually() {
+            const foodName = document.getElementById('foodName').value;
+            const quantity = parseFloat(document.getElementById('foodQuantity').value);
+            const unit = document.getElementById('foodUnit').value;
+            const calories = parseFloat(document.getElementById('foodCalories').value);
+            const protein = parseFloat(document.getElementById('foodProtein').value) || 0;
+            const carbs = parseFloat(document.getElementById('foodCarbs').value) || 0;
+            const fat = parseFloat(document.getElementById('foodFat').value) || 0;
+            const fiber = 0; // Not in form for simplicity
+            
+            // Create food object
+            const foodItem = {
+                id: Date.now(),
+                name: foodName,
+                quantity: quantity,
+                unit: unit,
+                calories: calories,
+                protein: protein,
+                carbs: carbs,
+                fat: fat,
+                fiber: fiber,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Add to nutrition data
+            addNutritionData(foodItem);
+            
+            // Add to meals list
+            addMealToList(foodItem);
+            
+            // Reset form
+            document.getElementById('addFoodForm').reset();
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addFoodModal'));
+            modal.hide();
+            
+            // Show success message
+            showToast('Food added successfully!');
+        }
+
+        // Start camera for food detection
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const video = document.getElementById('cameraFeed');
+                video.srcObject = stream;
+                
+                // Show camera and hide placeholder
+                document.getElementById('cameraContainer').style.display = 'block';
+                document.getElementById('detectionPlaceholder').style.display = 'none';
+                document.getElementById('startCameraBtn').style.display = 'none';
+                document.getElementById('captureBtn').style.display = 'block';
+                document.getElementById('stopCameraBtn').style.display = 'block';
+                
+                // Hide detection results if any
+                document.getElementById('detectionResults').style.display = 'none';
+            } catch (err) {
+                console.error('Error accessing camera:', err);
+                showToast('Could not access camera. Please check permissions.');
+            }
+        }
+
+        // Stop camera
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            // Reset UI
+            document.getElementById('cameraContainer').style.display = 'none';
+            document.getElementById('detectionPlaceholder').style.display = 'block';
+            document.getElementById('startCameraBtn').style.display = 'block';
+            document.getElementById('captureBtn').style.display = 'none';
+            document.getElementById('stopCameraBtn').style.display = 'none';
+            document.getElementById('detectionResults').style.display = 'none';
+        }
+
+        // Capture image and detect food
+        function captureAndDetect() {
+            const video = document.getElementById('cameraFeed');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+            
+            // Set canvas dimensions to match video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Draw current video frame to canvas
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // In a real app, you would send this image to your backend for food detection
+            // For this demo, we'll simulate a response
+            simulateFoodDetection();
+        }
+
+        // Simulate food detection (replace with actual API call)
+        function simulateFoodDetection() {
+            // Show loading state
+            const detectedFoodList = document.getElementById('detectedFoodList');
+            detectedFoodList.innerHTML = '<div class="list-group-item text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><div class="mt-2">Detecting food...</div></div>';
+            
+            // Show results container
+            const detectionResults = document.getElementById('detectionResults');
+            detectionResults.style.display = 'block';
+            
+            // Simulate API delay
+            setTimeout(() => {
+                // Simulated detected foods with confidence scores
+                const detectedFoods = [
+                    { name: 'Apple', confidence: 0.95, calories: 95, protein: 0.5, carbs: 25, fat: 0.3 },
+                    { name: 'Banana', confidence: 0.85, calories: 105, protein: 1.3, carbs: 27, fat: 0.4 },
+                    { name: 'Sandwich', confidence: 0.78, calories: 300, protein: 12, carbs: 35, fat: 10 }
+                ];
+                
+                // Display detected foods
+                displayDetectedFoods(detectedFoods);
+            }, 1500);
+        }
+
+        // Display detected foods in the UI
+        function displayDetectedFoods(foods) {
+            const detectedFoodList = document.getElementById('detectedFoodList');
+            detectedFoodList.innerHTML = '';
+            
+            if (foods.length === 0) {
+                detectedFoodList.innerHTML = '<div class="list-group-item text-muted">No food detected. Try again with better lighting.</div>';
+                document.getElementById('addDetectedFoodBtn').disabled = true;
+                return;
+            }
+            
+            // Add each detected food as a selectable item
+            foods.forEach((food, index) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'list-group-item list-group-item-action';
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">${food.name}</h6>
+                            <small class="text-muted">${Math.round(food.confidence * 100)}% confidence</small>
+                        </div>
+                        <div class="text-end">
+                            <small>${food.calories} cal</small><br>
+                            <small>P:${food.protein}g C:${food.carbs}g F:${food.fat}g</small>
+                        </div>
+                    </div>
+                `;
+                
+                item.addEventListener('click', () => {
+                    // Toggle active state
+                    document.querySelectorAll('#detectedFoodList .list-group-item').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    item.classList.add('active');
+                    
+                    // Enable add button
+                    document.getElementById('addDetectedFoodBtn').disabled = false;
+                    
+                    // Store selected food
+                    selectedFood = food;
+                });
+                
+                detectedFoodList.appendChild(item);
+            });
+            
+            // Auto-select first item
+            if (foods.length > 0) {
+                detectedFoodList.firstElementChild.click();
+            }
+        }
+
+        // Add detected food to log
+        function addDetectedFood() {
+            if (!selectedFood) return;
+            
+            // Create food object
+            const foodItem = {
+                id: Date.now(),
+                name: selectedFood.name,
+                quantity: 1,
+                unit: 'serving',
+                calories: selectedFood.calories,
+                protein: selectedFood.protein,
+                carbs: selectedFood.carbs,
+                fat: selectedFood.fat,
+                fiber: 0,
+                timestamp: new Date().toISOString(),
+                detected: true
+            };
+            
+            // Add to nutrition data
+            addNutritionData(foodItem);
+            
+            // Add to meals list
+            addMealToList(foodItem);
+            
+            // Reset selection
+            selectedFood = null;
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('detectFoodModal'));
+            modal.hide();
+            
+            // Show success message
+            showToast('Detected food added to your log!');
+            
+            // Reset camera UI
+            stopCamera();
+        }
+
+        // Add nutrition data to totals
+        function addNutritionData(foodItem) {
+            // In a real app, you would send this to your backend
+            // For this demo, we'll update the UI directly
+            nutritionData.calories += foodItem.calories;
+            nutritionData.protein += foodItem.protein || 0;
+            nutritionData.carbs += foodItem.carbs || 0;
+            nutritionData.fat += foodItem.fat || 0;
+            nutritionData.fiber += foodItem.fiber || 0;
+            
+            // Update the display
+            updateNutritionDisplay();
+        }
+
+        // Add meal to the meals list
+        function addMealToList(foodItem) {
+            // In a real app, you would send this to your backend
+            // For this demo, we'll update the UI directly
+            
+            // Get or create meals array
+            const mealsList = document.getElementById('mealsList');
+            
+            // If this is the first meal, clear the placeholder
+            if (mealsList.querySelector('.text-muted')) {
+                mealsList.innerHTML = '';
+            }
+            
+            // Create meal element
+            const mealElement = document.createElement('div');
+            mealElement.className = 'food-item d-flex justify-content-between align-items-center';
+            mealElement.dataset.id = foodItem.id;
+            
+            // Format time
+            const time = new Date(foodItem.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            mealElement.innerHTML = `
+                <div>
+                    <h6 class="mb-0">${foodItem.name}</h6>
+                    <small class="text-muted">${time} • ${foodItem.quantity} ${foodItem.unit}</small>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold">${foodItem.calories} cal</div>
+                    <small class="text-muted">P:${foodItem.protein}g C:${foodItem.carbs}g F:${foodItem.fat}g</small>
+                </div>
+            `;
+            
+            // Add delete button
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn btn-sm btn-outline-danger ms-2';
+            deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                removeMeal(foodItem.id);
+            });
+            
+            // Append delete button to meal element
+            const mealContent = mealElement.querySelector('div:first-child');
+            mealContent.appendChild(deleteBtn);
+            
+            // Add to the top of the list
+            mealsList.insertBefore(mealElement, mealsList.firstChild);
+        }
+
+        // Remove meal from the list
+        function removeMeal(mealId) {
+            // In a real app, you would send this to your backend
+            // For this demo, we'll update the UI directly
+            
+            // Find the meal element
+            const mealElement = document.querySelector(`.food-item[data-id="${mealId}"]`);
+            if (!mealElement) return;
+            
+            // Remove from DOM
+            mealElement.remove();
+            
+            // In a real app, you would also update the nutrition data by subtracting the meal's values
+            // For this demo, we'll just reload the data
+            loadTodaysMeals();
+            
+            // Show success message
+            showToast('Meal removed');
+        }
+
+        // Update nutrition display
+        function updateNutritionDisplay() {
+            // Update progress bars
+            updateProgressBar('calories', nutritionData.calories, userTargets.calories);
+            updateProgressBar('protein', nutritionData.protein, userTargets.protein);
+            updateProgressBar('carbs', nutritionData.carbs, userTargets.carbs);
+            updateProgressBar('fat', nutritionData.fat, userTargets.fat);
+            updateProgressBar('fiber', nutritionData.fiber, userTargets.fiber);
+            
+            // Update values
+            document.getElementById('caloriesConsumed').textContent = Math.round(nutritionData.calories);
+            document.getElementById('proteinValue').textContent = `${Math.round(nutritionData.protein)}g`;
+            document.getElementById('carbsValue').textContent = `${Math.round(nutritionData.carbs)}g`;
+            document.getElementById('fatValue').textContent = `${Math.round(nutritionData.fat)}g`;
+            document.getElementById('fiberValue').textContent = `${Math.round(nutritionData.fiber)}g`;
+            
+            // Update remaining values
+            document.getElementById('remainingCalories').textContent = Math.max(0, Math.round(userTargets.calories - nutritionData.calories));
+            document.getElementById('proteinNeeded').textContent = `${Math.max(0, Math.round(userTargets.protein - nutritionData.protein))}g`;
+            document.getElementById('carbsNeeded').textContent = `${Math.max(0, Math.round(userTargets.carbs - nutritionData.carbs))}g`;
+            document.getElementById('fatNeeded').textContent = `${Math.max(0, Math.round(userTargets.fat - nutritionData.fat))}g`;
+        }
+
+        // Update a progress bar
+        function updateProgressBar(type, current, target) {
+            const progress = Math.min(100, (current / target) * 100);
+            const progressBar = document.getElementById(`${type}Progress`);
+            if (progressBar) {
+                progressBar.style.width = `${progress}%`;
+                
+                // Change color based on progress
+                if (progress > 100) {
+                    progressBar.style.backgroundColor = '#e74a3b'; // Red
+                } else if (progress > 80) {
+                    progressBar.style.backgroundColor = '#f6c23e'; // Yellow
+                } else {
+                    progressBar.style.backgroundColor = '#4e73df'; // Blue
+                }
+            }
+        }
+
+        // Calculate nutrition based on quantity
+        function calculateNutrition() {
+            const quantity = parseFloat(document.getElementById('foodQuantity').value) || 1;
+            const calories = parseFloat(document.getElementById('foodCalories').value) || 0;
+            const protein = parseFloat(document.getElementById('foodProtein').value) || 0;
+            const carbs = parseFloat(document.getElementById('foodCarbs').value) || 0;
+            const fat = parseFloat(document.getElementById('foodFat').value) || 0;
+            
+            // Update the display to show per-serving values
+            document.getElementById('foodCalories').value = Math.round(calories * quantity);
+            document.getElementById('foodProtein').value = (protein * quantity).toFixed(1);
+            document.getElementById('foodCarbs').value = (carbs * quantity).toFixed(1);
+            document.getElementById('foodFat').value = (fat * quantity).toFixed(1);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            // In a real app, you would use a proper toast library
+            // For this demo, we'll use a simple alert
+            alert(message);
+        }
+
+        // Update meals list in the UI
+        function updateMealsList(meals) {
+            const mealsList = document.getElementById('mealsList');
+            
+            if (meals.length === 0) {
+                mealsList.innerHTML = `
+                    <div class="text-center p-4 text-muted">
+                        <i class="fas fa-utensils fa-3x mb-3"></i>
+                        <p>No meals logged yet. Add a meal to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Clear existing meals
+            mealsList.innerHTML = '';
+            
+            // Add each meal to the list
+            meals.forEach(meal => {
+                const mealElement = document.createElement('div');
+                mealElement.className = 'food-item d-flex justify-content-between align-items-center';
+                mealElement.dataset.id = meal.id;
+                
+                // Format time
+                const time = new Date(meal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                mealElement.innerHTML = `
+                    <div>
+                        <h6 class="mb-0">${meal.name}</h6>
+                        <small class="text-muted">${time} • ${meal.quantity} ${meal.unit}</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">${meal.calories} cal</div>
+                        <small class="text-muted">P:${meal.protein}g C:${meal.carbs}g F:${meal.fat}g</small>
+                    </div>
+                `;
+                
+                // Add delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn btn-sm btn-outline-danger ms-2';
+                deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    removeMeal(meal.id);
+                });
+                
+                // Append delete button to meal element
+                const mealContent = mealElement.querySelector('div:first-child');
+                mealContent.appendChild(deleteBtn);
+                
+                mealsList.appendChild(mealElement);
+            });
+        }
+    </script>
+</body>
+</html>
